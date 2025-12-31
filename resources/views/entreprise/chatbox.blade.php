@@ -13,7 +13,7 @@
                     <button
                         class="w-10 h-10 bg-primary text-white rounded-lg flex items-center justify-center hover:bg-primary/90 !rounded-button whitespace-nowrap">
                         <div class="w-5 h-5 flex items-center justify-center">
-                            <i class="ri-add-line"></i>
+                            <x-ri-add-line />
                         </div>
                     </button>
                 </div>

@@ -12,6 +12,7 @@ class OffreController extends Controller
     {
         $user = Auth::user();
         $offres = Offre::where('entreprise_id', $user->entreprise->id)
+            ->withCount('candidatures')
             ->latest('created_at')
             ->get();
 

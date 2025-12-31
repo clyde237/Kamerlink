@@ -811,7 +811,28 @@
                         totalOffresSpan.textContent = `${offres.length} offres au total`;
                         currentPageCount.textContent = offres.length;
                         totalCount.textContent = offres.length;
-                        attachTableListeners(); // Attacher les listeners après chargement
+
+                        // ← Ajoute ici le calcul des stats dynamiques
+                        const activeOffers = offres.filter(offre => offre.status === 'published').length;
+                        const closedOffers = offres.length - activeOffers;
+                        const totalCandidatures = offres.reduce((sum, offre) => sum + (offre
+                            .candidatures_count || 0), 0);
+                        const moyenne = offres.length > 0 ? (totalCandidatures / offres.length).toFixed(1) :
+                        '0';
+
+                        const statsCards = document.querySelectorAll('.grid.grid-cols-4 > div');
+                        if (statsCards.length === 4) {
+                            statsCards[0].querySelector('.text-2xl.font-bold.text-gray-800').textContent =
+                                activeOffers;
+                            statsCards[1].querySelector('.text-2xl.font-bold.text-gray-800').textContent =
+                                closedOffers;
+                            statsCards[2].querySelector('.text-2xl.font-bold.text-gray-800').textContent =
+                                totalCandidatures;
+                            statsCards[3].querySelector('.text-2xl.font-bold.text-gray-800').textContent =
+                                moyenne;
+                        }
+
+                        attachTableListeners();
                     })
                     .catch(error => {
                         console.error('Erreur chargement offres:', error);
@@ -837,31 +858,31 @@
                 const departement = offre.departement || 'Non spécifié';
 
                 tr.innerHTML = `
-      <td class="px-6 py-4 whitespace-nowrap">
-        <div class="font-medium text-gray-900">${escapeHtml(offre.title)}</div>
-        <div class="text-sm text-gray-500">${sousTitre}</div>
-      </td>
-      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${departement}</td>
-      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${datePub}</td>
-      <td class="px-6 py-4 whitespace-nowrap">
-        <span class="${statutClass} text-xs font-medium px-3 py-1 rounded-full">${statutText}</span>
-      </td>
-      <td class="px-6 py-4 whitespace-nowrap">
-        <div class="flex items-center">
-          <span class="text-sm font-medium text-gray-900">0</span>
-          <div class="w-4 h-4 flex items-center justify-center ml-2">
-            <i class="ri-user-line text-gray-400 text-xs"></i>
-          </div>
-        </div>
-      </td>
-      <td class="px-6 py-4 whitespace-nowrap">
-        <div class="flex items-center space-x-2">
-          <button class="details-btn text-blue-600 hover:text-blue-800 text-sm font-medium !rounded-button whitespace-nowrap" data-id="${offre.id}">Détails</button>
-          <button class="edit-btn text-gray-600 hover:text-gray-800 text-sm font-medium !rounded-button whitespace-nowrap" data-id="${offre.id}">Modifier</button>
-          <button class="delete-btn text-red-600 hover:text-red-800 text-sm font-medium !rounded-button whitespace-nowrap" data-id="${offre.id}">Supprimer</button>
-        </div>
-      </td>
-    `;
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="font-medium text-gray-900">${escapeHtml(offre.title)}</div>
+                        <div class="text-sm text-gray-500">${sousTitre}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${departement}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${datePub}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="${statutClass} text-xs font-medium px-3 py-1 rounded-full">${statutText}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <span class="text-sm font-medium text-gray-700">${offre.candidatures_count || 0}</span>
+                            <div class="w-4 h-4 flex items-center justify-center ml-2">
+                                <x-ri-user-line  class="text-gray-400 text-xs"/>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center space-x-2">
+                            <button class="details-btn text-blue-600 hover:text-blue-800 text-sm font-medium !rounded-button whitespace-nowrap" data-id="${offre.id}">Détails</button>
+                            <button class="edit-btn text-gray-600 hover:text-gray-800 text-sm font-medium !rounded-button whitespace-nowrap" data-id="${offre.id}">Modifier</button>
+                            <button class="delete-btn text-red-600 hover:text-red-800 text-sm font-medium !rounded-button whitespace-nowrap" data-id="${offre.id}">Supprimer</button>
+                        </div>
+                    </td>
+                `;
                 return tr;
             }
 
@@ -929,7 +950,7 @@
                                 `<div class="mt-4"><strong>Compétences :</strong><div class="flex flex-wrap gap-2 mt-1">`;
                             offre.skills.forEach(s => html +=
                                 `<span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded">${escapeHtml(s)}</span>`
-                                );
+                            );
                             html += `</div></div>`;
                         }
                         detailsContent.innerHTML = html;
@@ -958,7 +979,7 @@
                             .start_date;
                         if (offre.salary) form.querySelector('input[name="salary"]').value = offre.salary;
                         form.querySelector('select[name="education_level"]').value = offre.education_level ||
-                        '';
+                            '';
                         const departement = offre.departement;
                         if (departement === 'Autre' || !['Informatique', 'Marketing', 'Finance',
                                 'Ressources Humaines', 'Design', 'Stratégie', 'Ventes'
@@ -988,7 +1009,7 @@
                         skillsContainer.innerHTML = '';
                         if (offre.skills && offre.skills.length) {
                             offre.skills.forEach(s => skillsContainer.appendChild(createSkillTag(s,
-                            true))); // Removable en édition
+                                true))); // Removable en édition
                         }
 
                         // Set mode édition
@@ -1045,7 +1066,7 @@
                 }
 
                 const url = isEditMode ? `{{ url('offres') }}/${editId}` :
-                "{{ route('offres.store') }}";
+                    "{{ route('offres.store') }}";
                 const method = isEditMode ? 'PUT' : 'POST';
                 const formData = new FormData(form);
 
