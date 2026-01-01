@@ -20,7 +20,7 @@
                 <!-- Search -->
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <i class="ri-search-line text-gray-400 text-sm"></i>
+                        <span class="material-symbols-outlined text-gray-400 text-sm">search</span>
                     </div>
                     <input type="text" placeholder="Rechercher des contacts..."
                         class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
@@ -34,7 +34,7 @@
                     data-contact="Alexandre Dubois">
                     <div class="relative mr-3">
                         <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                            <i class="ri-user-fill text-blue-600"></i>
+                            <span class="material-symbols-outlined text-blue-600">person</span>
                         </div>
                         <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white">
                         </div>
@@ -57,7 +57,7 @@
                     data-contact="Sophie Martin">
                     <div class="relative mr-3">
                         <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                            <i class="ri-user-fill text-purple-600"></i>
+                            <span class="material-symbols-outlined text-purple-600">person</span>
                         </div>
                         <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white">
                         </div>
@@ -79,7 +79,7 @@
                     data-contact="Pierre Kamga">
                     <div class="relative mr-3">
                         <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                            <i class="ri-user-fill text-green-600"></i>
+                            <span class="material-symbols-outlined text-green-600">person</span>
                         </div>
                         <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-gray-400 rounded-full border-2 border-white">
                         </div>
@@ -101,7 +101,7 @@
                     data-contact="Marie Nkomo">
                     <div class="relative mr-3">
                         <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
-                            <i class="ri-user-fill text-red-600"></i>
+                            <span class="material-symbols-outlined text-red-600">person</span>
                         </div>
                         <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-gray-400 rounded-full border-2 border-white">
                         </div>
@@ -123,7 +123,7 @@
                     data-contact="Jean-Baptiste Fouda">
                     <div class="relative mr-3">
                         <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
-                            <i class="ri-user-fill text-indigo-600"></i>
+                            <span class="material-symbols-outlined text-indigo-600">person</span>
                         </div>
                         <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white">
                         </div>
@@ -145,7 +145,7 @@
                     data-contact="Aminata Diallo">
                     <div class="relative mr-3">
                         <div class="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center">
-                            <i class="ri-user-fill text-teal-600"></i>
+                            <span class="material-symbols-outlined text-teal-600">person</span>
                         </div>
                         <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white">
                         </div>
@@ -172,7 +172,7 @@
                 <div class="flex items-center">
                     <div class="relative mr-4">
                         <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                            <i class="ri-user-fill text-blue-600"></i>
+                            <span class="material-symbols-outlined text-blue-600">person</span>
                         </div>
                         <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white">
                         </div>
@@ -184,26 +184,6 @@
                         <div class="text-sm text-green-600">En ligne</div>
                     </div>
                 </div>
-                <div class="flex items-center space-x-3">
-                    <button
-                        class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg !rounded-button whitespace-nowrap">
-                        <div class="w-5 h-5 flex items-center justify-center">
-                            <i class="ri-phone-line"></i>
-                        </div>
-                    </button>
-                    <button
-                        class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg !rounded-button whitespace-nowrap">
-                        <div class="w-5 h-5 flex items-center justify-center">
-                            <i class="ri-vidicon-line"></i>
-                        </div>
-                    </button>
-                    <button
-                        class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg !rounded-button whitespace-nowrap">
-                        <div class="w-5 h-5 flex items-center justify-center">
-                            <i class="ri-more-line"></i>
-                        </div>
-                    </button>
-                </div>
             </div>
 
             <!-- Messages Area -->
@@ -212,7 +192,7 @@
                     <!-- Received Message -->
                     <div class="flex items-start">
                         <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                            <i class="ri-user-fill text-blue-600 text-sm"></i>
+                            <span class="material-symbols-outlined text-blue-600">person</span>
                         </div>
                         <div class="flex-1">
                             <div class="bg-white rounded-lg p-4 shadow-sm max-w-md">
@@ -232,7 +212,7 @@
                     <div class="flex items-start justify-end">
                         <div class="flex-1 flex justify-end">
                             <div class="bg-primary text-white rounded-lg p-4 shadow-sm max-w-md">
-                                <p>
+                                <p class="text-gray-700">
                                     Bonjour Alexandre, merci pour votre message. Nous avons
                                     bien reçu votre candidature et nous l'étudions
                                     actuellement.
@@ -240,7 +220,7 @@
                             </div>
                         </div>
                         <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center ml-3 flex-shrink-0">
-                            <i class="ri-user-fill text-gray-600 text-sm"></i>
+                            <span class="material-symbols-outlined text-gray-600">person</span>
                         </div>
                     </div>
                     <div class="flex justify-end">
@@ -252,7 +232,7 @@
                     <!-- Received Message -->
                     <div class="flex items-start">
                         <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                            <i class="ri-user-fill text-blue-600 text-sm"></i>
+                            <span class="material-symbols-outlined text-blue-600">person</span>
                         </div>
                         <div class="flex-1">
                             <div class="bg-white rounded-lg p-4 shadow-sm max-w-md">
@@ -270,7 +250,7 @@
                     <!-- Typing Indicator -->
                     <div class="flex items-start" id="typingIndicator" style="display: none">
                         <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                            <i class="ri-user-fill text-blue-600 text-sm"></i>
+                            <span class="material-symbols-outlined text-blue-600">person</span>
                         </div>
                         <div class="bg-white rounded-lg p-4 shadow-sm">
                             <div class="flex space-x-1">
@@ -291,7 +271,7 @@
                     <button
                         class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg !rounded-button whitespace-nowrap">
                         <div class="w-5 h-5 flex items-center justify-center">
-                            <i class="ri-attachment-line"></i>
+                            <span class="material-symbols-outlined">attach_file</span>
                         </div>
                     </button>
                     <div class="flex-1 relative">
@@ -302,14 +282,14 @@
                     <button
                         class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg !rounded-button whitespace-nowrap">
                         <div class="w-5 h-5 flex items-center justify-center">
-                            <i class="ri-emotion-line"></i>
+                            <span class="material-symbols-outlined">sticker</span>
                         </div>
                     </button>
                     <button
-                        class="bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors flex items-center !rounded-button whitespace-nowrap"
+                        class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg !rounded-button whitespace-nowrap"
                         id="sendButton">
                         <div class="w-5 h-5 flex items-center justify-center">
-                            <i class="ri-send-plane-line"></i>
+                            <span class="material-symbols-outlined">send</span>
                         </div>
                     </button>
                 </div>
@@ -321,7 +301,7 @@
             <!-- Contact Details -->
             <div class="p-6 border-b border-gray-200 text-center">
                 <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <i class="ri-user-fill text-blue-600 text-2xl"></i>
+                    <span class="material-symbols-outlined text-blue-600 text-4xl">person</span>
                 </div>
                 <h3 class="font-semibold text-gray-900 mb-1" id="contactDetailName">
                     Alexandre Dubois
@@ -339,28 +319,14 @@
                     <button
                         class="flex flex-col items-center p-3 border border-gray-300 rounded-lg hover:bg-gray-50 !rounded-button whitespace-nowrap">
                         <div class="w-8 h-8 flex items-center justify-center mb-2">
-                            <i class="ri-phone-line text-gray-600"></i>
-                        </div>
-                        <span class="text-xs text-gray-600">Appeler</span>
-                    </button>
-                    <button
-                        class="flex flex-col items-center p-3 border border-gray-300 rounded-lg hover:bg-gray-50 !rounded-button whitespace-nowrap">
-                        <div class="w-8 h-8 flex items-center justify-center mb-2">
-                            <i class="ri-vidicon-line text-gray-600"></i>
-                        </div>
-                        <span class="text-xs text-gray-600">Vidéo</span>
-                    </button>
-                    <button
-                        class="flex flex-col items-center p-3 border border-gray-300 rounded-lg hover:bg-gray-50 !rounded-button whitespace-nowrap">
-                        <div class="w-8 h-8 flex items-center justify-center mb-2">
-                            <i class="ri-mail-line text-gray-600"></i>
+                            <span class="material-symbols-outlined text-gray-600">mail</span>
                         </div>
                         <span class="text-xs text-gray-600">Email</span>
                     </button>
                     <button
                         class="flex flex-col items-center p-3 border border-gray-300 rounded-lg hover:bg-gray-50 !rounded-button whitespace-nowrap">
                         <div class="w-8 h-8 flex items-center justify-center mb-2">
-                            <i class="ri-user-add-line text-gray-600"></i>
+                            <span class="material-symbols-outlined text-gray-600">person</span>
                         </div>
                         <span class="text-xs text-gray-600">Profil</span>
                     </button>
@@ -373,13 +339,13 @@
                     <h4 class="font-medium text-gray-900 mb-4">Médias partagés</h4>
                     <div class="grid grid-cols-3 gap-2">
                         <div class="aspect-square bg-gray-100 rounded-lg flex items-center justify-center">
-                            <i class="ri-image-line text-gray-400"></i>
+                            <span class="material-symbols-outlined text-gray-400">image</span>
                         </div>
                         <div class="aspect-square bg-gray-100 rounded-lg flex items-center justify-center">
-                            <i class="ri-file-pdf-line text-red-500"></i>
+                            <span class="material-symbols-outlined text-red-500">picture_as_pdf</span>
                         </div>
                         <div class="aspect-square bg-gray-100 rounded-lg flex items-center justify-center">
-                            <i class="ri-file-word-line text-blue-500"></i>
+                            <span class="material-symbols-outlined text-blue-500">description</span>
                         </div>
                     </div>
                 </div>
@@ -389,7 +355,7 @@
                     <div class="space-y-3">
                         <div class="flex items-center p-3 bg-gray-50 rounded-lg">
                             <div class="w-8 h-8 flex items-center justify-center mr-3">
-                                <i class="ri-file-pdf-line text-red-500"></i>
+                                <span class="material-symbols-outlined text-red-500">picture_as_pdf</span>
                             </div>
                             <div class="flex-1 min-w-0">
                                 <div class="text-sm font-medium text-gray-900 truncate">
@@ -400,7 +366,7 @@
                         </div>
                         <div class="flex items-center p-3 bg-gray-50 rounded-lg">
                             <div class="w-8 h-8 flex items-center justify-center mr-3">
-                                <i class="ri-file-word-line text-blue-500"></i>
+                                <span class="material-symbols-outlined text-blue-500">description</span>
                             </div>
                             <div class="flex-1 min-w-0">
                                 <div class="text-sm font-medium text-gray-900 truncate">
@@ -418,14 +384,14 @@
                         <button
                             class="w-full flex items-center p-3 text-left hover:bg-gray-50 rounded-lg !rounded-button whitespace-nowrap">
                             <div class="w-5 h-5 flex items-center justify-center mr-3">
-                                <i class="ri-notification-off-line text-gray-500"></i>
+                                <span class="material-symbols-outlined text-gray-500">notifications_off</span>
                             </div>
                             <span class="text-sm text-gray-700">Couper les notifications</span>
                         </button>
                         <button
                             class="w-full flex items-center p-3 text-left hover:bg-gray-50 rounded-lg !rounded-button whitespace-nowrap">
                             <div class="w-5 h-5 flex items-center justify-center mr-3">
-                                <i class="ri-delete-bin-line text-red-500"></i>
+                                <span class="material-symbols-outlined text-red-500">delete</span>
                             </div>
                             <span class="text-sm text-red-600">Supprimer la conversation</span>
                         </button>
