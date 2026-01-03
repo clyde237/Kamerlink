@@ -125,7 +125,7 @@ Route::prefix('candidat')->name('candidat.')->group(function () {
     // Route corrigée : nom changé en 'offres' pour matcher les liens existants (ex. dans sidebar)
     Route::get('/offres', [CandidatOffreController::class, 'index'])->name('offres');
     Route::get('/candidatures', [CandidatCandidatures::class, 'index'])->name('candidatures');
-    Route::get('/candidatures/{id}', [CandidatureController::class, 'showDetails'])->name('candidat.candidatures.details');
+    Route::get('/candidatures/{id}', [CandidatCandidatures::class, 'showDetails'])->name('candidat.candidatures.details');
     Route::get('/candidatures/{id}', [CandidatCandidatures::class, 'show'])->name('candidatures.show');
     Route::post('/candidatures', [CandidatCandidatures::class, 'store'])->name('candidatures.store');
     Route::delete('/candidatures/{id}', [CandidatCandidatures::class, 'destroy'])->name('candidatures.destroy');
@@ -133,6 +133,7 @@ Route::prefix('candidat')->name('candidat.')->group(function () {
     Route::get('/chatbox', [CandidatChatbox::class, 'index'])->name('chatbox');
     Route::get('/notifications', [CandidatNotifications::class, 'index'])->name('notifications');
     Route::get('/profil',       [CandidatProfil::class, 'index'])->name('profil');
+    Route::patch('/profil', [CandidatProfil::class, 'update'])->name('profil.update');
 });
 
 Route::middleware('auth')->group(function () {

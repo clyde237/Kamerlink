@@ -14,18 +14,15 @@
         <button
             class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg">
             <span class="material-symbols-outlined">filter_alt</span>
-            {{-- <i class="ri-filter-line"></i> --}}
         </button>
         <button
             class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg relative">
             <span class="material-symbols-outlined">notifications</span>
-            {{-- <i class="ri-notification-line"> </i> --}}
             <div class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></div>
         </button>
         <button
             class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg">
             <span class="material-symbols-outlined">settings</span>
-            {{-- <i class="ri-settings-line"></i> --}}
         </button>
     </div>
 </header>

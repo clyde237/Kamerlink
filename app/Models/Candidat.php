@@ -14,10 +14,17 @@ class Candidat extends Model
         'cv_path',
         'niveau_etude',
         'domaine_activite',
+        'photo',
+        'date_naissance',
+        'adresse',
+        'linkedin',
+        'langues',
+        'formations',
     ];
-
     protected $casts = [
         'competences' => 'array',
+        'langues' => 'array',
+        'formations' => 'array',
     ];
 
     public function user()
@@ -30,3 +37,4 @@ class Candidat extends Model
         return $this->hasMany(Candidature::class);
     }
 }
+
