@@ -11,10 +11,19 @@
 
         .skill-tag {
             transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
         }
 
         .skill-tag:hover {
             transform: translateY(-1px);
+        }
+
+        .tag-delete {
+            margin-left: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            color: red;
         }
 
         .custom-switch {
@@ -251,63 +260,158 @@
                                 </div>
                             </div>
 
+                            <!-- Section Compétences -->
                             <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                                 <div class="flex items-center justify-between mb-6">
                                     <h3 class="text-xl font-semibold text-gray-900">Compétences</h3>
-                                    <button
-                                        class="p-2 text-gray-500 hover:text-[#3B82F6] hover:bg-blue-50 rounded-lg transition-colors">
-                                        <span class="material-symbols-outlined">add</span>
-                                    </button>
+                                    <div class="flex items-center gap-3">
+                                        <button type="button" id="editSkillsBtn"
+                                            class="p-2 text-gray-500 hover:text-[#3B82F6] hover:bg-blue-50 rounded-lg transition-colors">
+                                            <span class="material-symbols-outlined">edit</span>
+                                        </button>
+                                        <button type="button" id="saveSkillsBtn"
+                                            class="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors hidden">
+                                            <span class="material-symbols-outlined">check</span>
+                                        </button>
+                                    </div>
                                 </div>
-                                <div class="space-y-6">
+                                <div class="space-y-8">
+                                    <!-- Compétences Techniques -->
                                     <div>
                                         <h4 class="text-sm font-medium text-gray-700 mb-3">Compétences Techniques</h4>
-                                        <div class="flex flex-wrap gap-2">
-                                            @if ($candidat && $candidat->competences)
-                                                @foreach ($candidat->competences as $skill)
+                                        <div id="technicalSkillsContainer" class="flex flex-wrap gap-2 mb-4">
+                                            @php
+                                                $currentTechnical = old('competences', $candidat?->competences ?? []);
+                                            @endphp
+                                            @foreach ($currentTechnical as $skill)
+                                                @if (is_string($skill) && trim($skill) !== '')
                                                     <span
                                                         class="skill-tag px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
-                                                        {{ $skill }}
+                                                        {{ e($skill) }}
+                                                        <span class="tag-delete hidden">×</span>
+                                                        <input type="hidden" name="competences[]"
+                                                            value="{{ e($skill) }}">
                                                     </span>
-                                                @endforeach
-                                            @else
-                                                <p class="text-gray-500">Aucune compétence renseignée</p>
-                                            @endif
+                                                @endif
+                                            @endforeach
+                                        </div>
+                                        <div id="technicalInput" class="hidden flex items-center">
+                                            <input type="text" id="newTechnicalSkill" placeholder="Ex: Laravel"
+                                                class="px-3 py-2 border border-gray-300 rounded-lg text-sm flex-1">
+                                            <button type="button" id="addTechnicalBtn"
+                                                class="ml-2 px-4 py-2 bg-[#3B82F6] text-white rounded-lg text-sm">Ajouter</button>
                                         </div>
                                     </div>
+
+                                    <!-- Compétences Transversales -->
                                     <div>
                                         <h4 class="text-sm font-medium text-gray-700 mb-3">Compétences Transversales</h4>
-                                        <div class="flex flex-wrap gap-2">
-                                            <span
-                                                class="skill-tag px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium">Leadership</span>
-                                            <span
-                                                class="skill-tag px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium">Gestion
-                                                de projet</span>
-                                            <span
-                                                class="skill-tag px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium">Communication</span>
-                                            <span
-                                                class="skill-tag px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium">Travail
-                                                d'équipe</span>
-                                            <span
-                                                class="skill-tag px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium">Résolution
-                                                de problèmes</span>
+                                        <div id="softSkillsContainer" class="flex flex-wrap gap-2 mb-4">
+                                            @php
+                                                $currentSoft = old('soft_skills', $candidat?->soft_skills ?? []);
+                                            @endphp
+                                            @foreach ($currentSoft as $skill)
+                                                @if (is_string($skill) && trim($skill) !== '')
+                                                    <span
+                                                        class="skill-tag px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium">
+                                                        {{ e($skill) }}
+                                                        <span class="tag-delete hidden">×</span>
+                                                        <input type="hidden" name="soft_skills[]"
+                                                            value="{{ e($skill) }}">
+                                                    </span>
+                                                @endif
+                                            @endforeach
+                                        </div>
+                                        <div id="softInput" class="hidden flex items-center">
+                                            <input type="text" id="newSoftSkill" placeholder="Ex: Leadership"
+                                                class="px-3 py-2 border border-gray-300 rounded-lg text-sm flex-1">
+                                            <button type="button" id="addSoftBtn"
+                                                class="ml-2 px-4 py-2 bg-[#3B82F6] text-white rounded-lg text-sm">Ajouter</button>
                                         </div>
                                     </div>
-                                    <div>
-                                        <h4 class="text-sm font-medium text-gray-700 mb-3">Langues</h4>
-                                        <div class="space-y-3">
-                                            @if ($candidat && $candidat->langues)
-                                                @foreach ($candidat->langues as $langue => $niveau)
-                                                    <div class="flex items-center justify-between">
-                                                        <span class="text-sm text-gray-700">{{ $langue }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Section Formation -->
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h3 class="text-xl font-semibold text-gray-900">Formation</h3>
+                                    <div class="flex items-center gap-3">
+                                        <button type="button" id="editFormationBtn"
+                                            class="p-2 text-gray-500 hover:text-[#3B82F6] hover:bg-blue-50 rounded-lg transition-colors">
+                                            <span class="material-symbols-outlined">edit</span>
+                                        </button>
+                                        <button type="button" id="saveFormationBtn"
+                                            class="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors hidden">
+                                            <span class="material-symbols-outlined">check</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="space-y-6">
+                                    <div id="formationsContainer">
+                                        @php
+                                            $formations = $candidat?->formations ?? [];
+                                            $formations = array_reverse($formations); // Plus récente en haut
+                                        @endphp
+                                        @if (!empty($formations))
+                                            @foreach ($formations as $index => $formation)
+                                                <div
+                                                    class="formation-item flex items-start space-x-4 border-b border-gray-200 pb-6 last:border-0">
+                                                    <div
+                                                        class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
                                                         <span
-                                                            class="text-sm font-medium text-gray-900">{{ $niveau }}</span>
+                                                            class="material-symbols-outlined text-xl text-blue-600">school</span>
                                                     </div>
-                                                @endforeach
-                                            @else
-                                                <p class="text-gray-500">Aucune langue renseignée</p>
-                                            @endif
+                                                    <div class="flex-1">
+                                                        <div class="flex items-start justify-between mb-2">
+                                                            <div>
+                                                                <h4 class="text-lg font-semibold text-gray-900">
+                                                                    {{ e($formation['titre'] ?? '') }}</h4>
+                                                                <p class="text-gray-700 font-medium">
+                                                                    {{ e($formation['etablissement'] ?? '') }}</p>
+                                                            </div>
+                                                            <span
+                                                                class="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">{{ e($formation['dates'] ?? '') }}</span>
+                                                        </div>
+                                                        @if (!empty($formation['description'] ?? ''))
+                                                            <p class="text-gray-600 text-sm">
+                                                                {{ e($formation['description']) }}</p>
+                                                        @endif
+                                                    </div>
+                                                    <span class="tag-delete hidden text-red-600 cursor-pointer">×</span>
+                                                    <input type="hidden" name="formations[{{ $index }}][titre]"
+                                                        value="{{ e($formation['titre'] ?? '') }}">
+                                                    <input type="hidden"
+                                                        name="formations[{{ $index }}][etablissement]"
+                                                        value="{{ e($formation['etablissement'] ?? '') }}">
+                                                    <input type="hidden" name="formations[{{ $index }}][dates]"
+                                                        value="{{ e($formation['dates'] ?? '') }}">
+                                                    <input type="hidden"
+                                                        name="formations[{{ $index }}][description]"
+                                                        value="{{ e($formation['description'] ?? '') }}">
+                                                </div>
+                                            @endforeach
+                                        @else
+                                            <p class="text-gray-500">Aucune formation renseignée</p>
+                                        @endif
+                                    </div>
+
+                                    <div id="formationInput" class="hidden mt-6 p-4 bg-gray-50 rounded-lg">
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                            <input type="text" id="newFormationTitre" placeholder="Titre du diplôme"
+                                                class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                            <input type="text" id="newFormationEtablissement"
+                                                placeholder="Établissement"
+                                                class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                            <input type="text" id="newFormationDates"
+                                                placeholder="Dates (ex: 2018-2021)"
+                                                class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                            <textarea id="newFormationDescription" placeholder="Description (optionnel)" rows="3"
+                                                class="px-3 py-2 border border-gray-300 rounded-lg text-sm md:col-span-2"></textarea>
                                         </div>
+                                        <button type="button" id="addFormationBtn"
+                                            class="px-4 py-2 bg-[#3B82F6] text-white rounded-lg text-sm">Ajouter cette
+                                            formation</button>
                                     </div>
                                 </div>
                             </div>
@@ -355,45 +459,6 @@
                                             <p class="text-xs text-gray-600">Téléchargement instantané</p>
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-
-                            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                                <div class="flex items-center justify-between mb-6">
-                                    <h3 class="text-xl font-semibold text-gray-900">Formation</h3>
-                                    <button
-                                        class="p-2 text-gray-500 hover:text-[#3B82F6] hover:bg-blue-50 rounded-lg transition-colors">
-                                        <span class="material-symbols-outlined">add</span>
-                                    </button>
-                                </div>
-                                <div class="space-y-6">
-                                    @if ($candidat && $candidat->formations && count($candidat->formations) > 0)
-                                        @foreach ($candidat->formations as $formation)
-                                            <div class="flex items-start space-x-4">
-                                                <div
-                                                    class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                                                    <span
-                                                        class="material-symbols-outlined text-xl text-blue-600">school</span>
-                                                </div>
-                                                <div class="flex-1">
-                                                    <div class="flex items-start justify-between mb-2">
-                                                        <div>
-                                                            <h4 class="text-lg font-semibold text-gray-900">
-                                                                {{ $formation['titre'] ?? 'Formation' }}</h4>
-                                                            <p class="text-gray-700 font-medium">
-                                                                {{ $formation['etablissement'] ?? '' }}</p>
-                                                        </div>
-                                                        <span
-                                                            class="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">{{ $formation['dates'] ?? '' }}</span>
-                                                    </div>
-                                                    <p class="text-gray-600 text-sm">{{ $formation['description'] ?? '' }}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    @else
-                                        <p class="text-gray-500">Aucune formation renseignée</p>
-                                    @endif
                                 </div>
                             </div>
 
@@ -504,10 +569,215 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", function() {
-            let isEditing = false;
-            const editProfileBtn = document.getElementById("editProfileBtn");
             const form = document.getElementById("profilForm");
-            const createCVBtn = document.getElementById("createCVBtn");
+
+            function escapeHtml(unsafe) {
+                return unsafe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g,
+                    "&quot;").replace(/'/g, "&#039;");
+            }
+
+            // Édition globale
+            editProfileBtn.addEventListener("click", function() {
+                if (!isEditing) {
+                    isEditing = true;
+                    toggleInputs(true);
+                    this.innerHTML =
+                        '<span class="material-symbols-outlined">save</span><span>Sauvegarder</span>';
+                } else {
+                    form.submit();
+                }
+            });
+
+            function toggleInputs(enable) {
+                const inputs = form.querySelectorAll("input[readonly]");
+                inputs.forEach(input => {
+                    if (enable) {
+                        input.removeAttribute("readonly");
+                        input.classList.add("edit-mode");
+                    } else {
+                        input.setAttribute("readonly", true);
+                        input.classList.remove("edit-mode");
+                    }
+                });
+
+                const selects = form.querySelectorAll("select");
+                selects.forEach(select => {
+                    if (enable) {
+                        select.classList.remove("select-readonly");
+                    } else {
+                        select.classList.add("select-readonly");
+                    }
+                });
+            }
+
+            // Compétences
+            const editSkillsBtn = document.getElementById("editSkillsBtn");
+            const saveSkillsBtn = document.getElementById("saveSkillsBtn");
+
+            editSkillsBtn.addEventListener("click", function() {
+                toggleSkillsEdit(true);
+                editSkillsBtn.classList.add("hidden");
+                saveSkillsBtn.classList.remove("hidden");
+            });
+
+            saveSkillsBtn.addEventListener("click", function() {
+                form.submit();
+            });
+
+            function toggleSkillsEdit(enable) {
+                document.querySelectorAll('#technicalInput, #softInput').forEach(el => {
+                    el.classList.toggle('hidden', !enable);
+                });
+                document.querySelectorAll('#technicalSkillsContainer .tag-delete, #softSkillsContainer .tag-delete')
+                    .forEach(el => {
+                        el.classList.toggle('hidden', !enable);
+                    });
+            }
+
+            document.getElementById('addTechnicalBtn').addEventListener('click', function() {
+                const input = document.getElementById('newTechnicalSkill');
+                const value = input.value.trim();
+                if (value) {
+                    addSkillTag('technicalSkillsContainer', value, 'bg-blue-100 text-blue-800',
+                        'competences[]');
+                    input.value = '';
+                }
+            });
+
+            document.getElementById('addSoftBtn').addEventListener('click', function() {
+                const input = document.getElementById('newSoftSkill');
+                const value = input.value.trim();
+                if (value) {
+                    addSkillTag('softSkillsContainer', value, 'bg-gray-100 text-gray-800', 'soft_skills[]');
+                    input.value = '';
+                }
+            });
+
+            function addSkillTag(containerId, value, colorClass, name) {
+                const container = document.getElementById(containerId);
+                const tag = document.createElement('span');
+                tag.className = `skill-tag px-3 py-1 ${colorClass} rounded-full text-sm font-medium`;
+                tag.innerHTML = `
+                ${escapeHtml(value)}
+                <span class="tag-delete">×</span>
+                <input type="hidden" name="${name}" value="${escapeHtml(value)}">
+            `;
+                tag.querySelector('.tag-delete').addEventListener('click', () => tag.remove());
+                container.appendChild(tag);
+            }
+
+            // Formation
+            let formationIndex = {{ count($candidat?->formations ?? []) }};
+
+            const editFormationBtn = document.getElementById("editFormationBtn");
+            const saveFormationBtn = document.getElementById("saveFormationBtn");
+            const formationsContainer = document.getElementById("formationsContainer");
+            const formationInput = document.getElementById("formationInput");
+
+            editFormationBtn.addEventListener("click", function() {
+                formationInput.classList.remove("hidden");
+                document.querySelectorAll('#formationsContainer .tag-delete').forEach(el => el.classList
+                    .remove("hidden"));
+                editFormationBtn.classList.add("hidden");
+                saveFormationBtn.classList.remove("hidden");
+            });
+
+            saveFormationBtn.addEventListener("click", function() {
+                form.submit();
+            });
+
+            document.getElementById("addFormationBtn").addEventListener("click", function() {
+                const titre = document.getElementById("newFormationTitre").value.trim();
+                const etablissement = document.getElementById("newFormationEtablissement").value.trim();
+                const dates = document.getElementById("newFormationDates").value.trim();
+                const description = document.getElementById("newFormationDescription").value.trim();
+
+                if (titre && etablissement && dates) {
+                    const div = document.createElement("div");
+                    div.className =
+                        "formation-item flex items-start space-x-4 border-b border-gray-200 pb-6";
+
+                    div.innerHTML = `
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <span class="material-symbols-outlined text-xl text-blue-600">school</span>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-start justify-between mb-2">
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-900">${escapeHtml(titre)}</h4>
+                                <p class="text-gray-700 font-medium">${escapeHtml(etablissement)}</p>
+                            </div>
+                            <span class="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">${escapeHtml(dates)}</span>
+                        </div>
+                        ${description ? `<p class="text-gray-600 text-sm">${escapeHtml(description)}</p>` : ''}
+                    </div>
+                    <span class="tag-delete text-red-600 cursor-pointer">×</span>
+                    <input type="hidden" name="formations[${formationIndex}][titre]" value="${escapeHtml(titre)}">
+                    <input type="hidden" name="formations[${formationIndex}][etablissement]" value="${escapeHtml(etablissement)}">
+                    <input type="hidden" name="formations[${formationIndex}][dates]" value="${escapeHtml(dates)}">
+                    <input type="hidden" name="formations[${formationIndex}][description]" value="${escapeHtml(description)}">
+                `;
+
+                    div.querySelector(".tag-delete").addEventListener("click", function() {
+                        div.remove();
+                        if (formationsContainer.children.length === 0 || (formationsContainer
+                                .children.length === 1 && formationsContainer.querySelector(
+                                    'p.text-gray-500'))) {
+                            const p = document.createElement("p");
+                            p.className = "text-gray-500";
+                            p.textContent = "Aucune formation renseignée";
+                            formationsContainer.appendChild(p);
+                        }
+                    });
+
+                    // Ajoute en haut (plus récente)
+                    formationsContainer.prepend(div);
+
+                    // Supprime message "aucune" si présent
+                    const noMsg = formationsContainer.querySelector("p.text-gray-500");
+                    if (noMsg) noMsg.remove();
+
+                    formationIndex++;
+
+                    // Reset champs
+                    document.getElementById("newFormationTitre").value = "";
+                    document.getElementById("newFormationEtablissement").value = "";
+                    document.getElementById("newFormationDates").value = "";
+                    document.getElementById("newFormationDescription").value = "";
+                }
+            });
+
+            // Suppression existantes
+            document.querySelectorAll("#formationsContainer .tag-delete").forEach(del => {
+                del.addEventListener("click", function() {
+                    del.parentElement.remove();
+                    if (formationsContainer.querySelectorAll(".formation-item").length === 0) {
+                        const p = document.createElement("p");
+                        p.className = "text-gray-500";
+                        p.textContent = "Aucune formation renseignée";
+                        formationsContainer.appendChild(p);
+                    }
+                });
+            });
+
+            // Photo
+            const photoPreview = document.getElementById("photoPreview");
+            const photoInput = document.getElementById("photoInput");
+
+            photoPreview.addEventListener("click", () => photoInput.click());
+            document.querySelector(".group .cursor-pointer").addEventListener("click", () => photoInput.click());
+
+            photoInput.addEventListener("change", function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        photoPreview.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                    setTimeout(() => form.submit(), 500);
+                }
+            });
 
             // Modal CV
             createCVBtn.addEventListener("click", function() {
@@ -550,77 +820,11 @@
                 document.querySelector(".fixed").remove();
             };
 
-            // Photo : preview + auto-save immédiat (méthode ChatGPT)
-            const photoPreview = document.getElementById("photoPreview");
-            const photoInput = document.getElementById("photoInput");
-
-            // Clic sur l'image ou overlay ouvre le picker
-            photoPreview.addEventListener("click", () => photoInput.click());
-            document.querySelector(".group .cursor-pointer").addEventListener("click", () => photoInput.click());
-
-            photoInput.addEventListener("change", function() {
-                const file = this.files[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        photoPreview.src = e.target.result;
-                    };
-                    reader.readAsDataURL(file);
-
-                    // Auto-submit pour sauvegarde immédiate de la photo
-                    setTimeout(() => form.submit(), 500);
-                }
-            });
-
-            // Édition globale
-            editProfileBtn.addEventListener("click", function() {
-                if (!isEditing) {
-                    isEditing = true;
-                    toggleInputs(true);
-                    this.innerHTML =
-                        '<span class="material-symbols-outlined">save</span><span>Sauvegarder</span>';
-                } else {
-                    form.submit();
-                }
-            });
-
-            function toggleInputs(enable) {
-                const inputs = form.querySelectorAll("input[readonly]");
-                inputs.forEach(input => {
-                    if (enable) {
-                        input.removeAttribute("readonly");
-                        input.classList.add("edit-mode");
-                    } else {
-                        input.setAttribute("readonly", true);
-                        input.classList.remove("edit-mode");
-                    }
-                });
-
-                const selects = form.querySelectorAll("select");
-                selects.forEach(select => {
-                    if (enable) {
-                        select.classList.remove("select-readonly");
-                    } else {
-                        select.classList.add("select-readonly");
-                    }
-                });
-            }
-
             // Switches
             const switches = document.querySelectorAll(".custom-switch");
             switches.forEach(switchEl => {
                 switchEl.addEventListener("click", function() {
                     this.classList.toggle("active");
-                });
-            });
-
-            // Suppression tags (pour plus tard)
-            const skillTags = document.querySelectorAll(".skill-tag");
-            skillTags.forEach(tag => {
-                tag.addEventListener("click", function() {
-                    if (isEditing) {
-                        this.remove();
-                    }
                 });
             });
         });

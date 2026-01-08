@@ -36,9 +36,15 @@ class ProfilController extends Controller
             'niveau_etude' => ['required', Rule::in(['Master', 'Licence', 'BTS/DUT', 'Baccalauréat'])],
             'domaine_activite' => 'required|string|max:100',
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'competences' => 'nullable|array',
+            'competences.*' => 'string|max:50',
+            'soft_skills' => 'nullable|array',
+            'soft_skills.*' => 'string|max:50',
+            'formations' => 'nullable|array',
         ]);
 
-        /** @var \App\Models\User $user */
+        /** @var \App\Models\User|null $user */
+
         $user->name = $request->name;
         $user->save();
 
@@ -49,6 +55,34 @@ class ProfilController extends Controller
         $candidat->linkedin = $request->linkedin;
         $candidat->niveau_etude = $request->niveau_etude;
         $candidat->domaine_activite = $request->domaine_activite;
+
+        $candidat->competences = array_filter($request->competences ?? []);
+        $candidat->soft_skills = array_filter($request->soft_skills ?? []);
+
+        // Formations : filtrage + ordre inverse (plus récente en haut)
+        $formations = [];
+        if ($request->filled('formations') && is_array($request->formations)) {
+            foreach ($request->formations as $item) {
+                if (is_array($item)) {
+                    $titre = trim($item['titre'] ?? '');
+                    $etablissement = trim($item['etablissement'] ?? '');
+                    $dates = trim($item['dates'] ?? '');
+                    $description = trim($item['description'] ?? '');
+
+                    if ($titre !== '' && $etablissement !== '' && $dates !== '') {
+                        $formations[] = [
+                            'titre' => $titre,
+                            'etablissement' => $etablissement,
+                            'dates' => $dates,
+                            'description' => $description,
+                        ];
+                    }
+                }
+            }
+        }
+        // Inverse l'ordre pour que la plus récente (dernière ajoutée) soit en haut
+        $formations = array_reverse($formations);
+        $candidat->formations = $formations;
 
         if ($request->hasFile('photo')) {
             if ($candidat->photo && Storage::disk('public')->exists($candidat->photo)) {
@@ -73,11 +107,11 @@ class ProfilController extends Controller
             $candidat->niveau_etude,
             $candidat->domaine_activite,
             $candidat->competences,
+            $candidat->soft_skills,
             $candidat->photo,
             $candidat->date_naissance,
             $candidat->adresse,
             $candidat->linkedin,
-            $candidat->langues,
             $candidat->formations,
         ];
 

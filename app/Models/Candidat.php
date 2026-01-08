@@ -11,6 +11,7 @@ class Candidat extends Model
         'telephone',
         'ville',
         'competences',
+        'soft_skills',
         'cv_path',
         'niveau_etude',
         'domaine_activite',
@@ -21,9 +22,10 @@ class Candidat extends Model
         'langues',
         'formations',
     ];
+
     protected $casts = [
         'competences' => 'array',
-        'langues' => 'array',
+        'soft_skills' => 'array',
         'formations' => 'array',
     ];
 
@@ -37,4 +39,3 @@ class Candidat extends Model
         return $this->hasMany(Candidature::class);
     }
 }
-
