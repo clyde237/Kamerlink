@@ -26,6 +26,10 @@ use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\OtpMail;
 
+use App\Http\Controllers\Candidat\ProfilController;
+
+use App\Http\Controllers\Candidat\CvController;
+
 Route::get('/test-otp-mail', function () {
     $otp = rand(100000, 999999); // générer un code de test
 
@@ -134,6 +138,16 @@ Route::prefix('candidat')->name('candidat.')->group(function () {
     Route::get('/notifications', [CandidatNotifications::class, 'index'])->name('notifications');
     Route::get('/profil',       [CandidatProfil::class, 'index'])->name('profil');
     Route::patch('/profil', [CandidatProfil::class, 'update'])->name('profil.update');
+
+    // Routes CV (corrigé)
+    // Route::get('/cv/generate', [CvController::class, 'generate'])->name('candidat.cv.generate');
+
+    Route::get('/cv/generate', [CvController::class, 'generate'])
+        ->name('cv.generate');
+
+
+    Route::get('/cv/preview/{model}', [ProfilController::class, 'previewCV'])->name('candidat.cv.preview');
+    Route::get('/cv/download/{model}', [ProfilController::class, 'downloadCV'])->name('candidat.cv.download');
 });
 
 Route::middleware('auth')->group(function () {
@@ -143,10 +157,4 @@ Route::middleware('auth')->group(function () {
     Route::put('/offres/{id}', [App\Http\Controllers\OffreController::class, 'update'])->name('offres.update');
     Route::delete('/offres/{id}', [App\Http\Controllers\OffreController::class, 'destroy'])->name('offres.destroy');
 });
-// Route::middleware('auth')->group(function () { // Ou 'auth:candidat' si guard
-//     Route::get('/offres', [App\Http\Controllers\CandidatOffreController::class, 'index'])->name('candidat.offres.index');
 
-
-
-// Route::get('/offres', [\App\Http\Controllers\Candidat\CandidatOffreController::class, 'index'])->name('candidat.offres.index');
-// });

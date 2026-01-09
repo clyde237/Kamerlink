@@ -1,5 +1,7 @@
 <?php
 
+
+
 return [
 
     /*
@@ -122,5 +124,23 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+
+
+    /* mon DomPDF ici nous avons la configuration du DomPDF pour la generation du CV*/
+
+    // 'providers' => [
+
+    //     // Service Provider DomPDF
+    //     Barryvdh\DomPDF\ServiceProvider::class
+
+    // ],
+
+    // 'aliases' => Facade::defaultAliases()->merge([
+
+    //     // Façade Laravel-dompdf
+    //     "PDF" => Barryvdh\DomPDF\Facade::class
+
+    // ])->toArray(),
+
 
 ];

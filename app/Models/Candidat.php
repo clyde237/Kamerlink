@@ -19,14 +19,19 @@ class Candidat extends Model
         'date_naissance',
         'adresse',
         'linkedin',
-        'langues',
         'formations',
+        'experiences',
+        'langues',    
+        'interets',   
     ];
 
     protected $casts = [
         'competences' => 'array',
         'soft_skills' => 'array',
         'formations' => 'array',
+        'experiences' => 'array',
+        'langues' => 'array',
+        'interets' => 'array',
     ];
 
     public function user()

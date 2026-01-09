@@ -14,7 +14,6 @@ class ProfilController extends Controller
     {
         $user = Auth::user();
         $candidat = $user->candidat;
-
         $candidaturesCount = $candidat?->candidatures()->count() ?? 0;
         $profilCompletion = $this->calculateProfileCompletion($candidat);
 
@@ -41,10 +40,13 @@ class ProfilController extends Controller
             'soft_skills' => 'nullable|array',
             'soft_skills.*' => 'string|max:50',
             'formations' => 'nullable|array',
+            'experiences' => 'nullable|array',
+            'langues' => 'nullable|array',
+            'interets' => 'nullable|array',
+            'interets.*' => 'string|max:50',
         ]);
 
         /** @var \App\Models\User|null $user */
-
         $user->name = $request->name;
         $user->save();
 
@@ -55,35 +57,60 @@ class ProfilController extends Controller
         $candidat->linkedin = $request->linkedin;
         $candidat->niveau_etude = $request->niveau_etude;
         $candidat->domaine_activite = $request->domaine_activite;
-
         $candidat->competences = array_filter($request->competences ?? []);
         $candidat->soft_skills = array_filter($request->soft_skills ?? []);
 
-        // Formations : filtrage + ordre inverse (plus récente en haut)
+        // Formations
         $formations = [];
-        if ($request->filled('formations') && is_array($request->formations)) {
+        if ($request->filled('formations')) {
             foreach ($request->formations as $item) {
                 if (is_array($item)) {
                     $titre = trim($item['titre'] ?? '');
                     $etablissement = trim($item['etablissement'] ?? '');
                     $dates = trim($item['dates'] ?? '');
                     $description = trim($item['description'] ?? '');
-
-                    if ($titre !== '' && $etablissement !== '' && $dates !== '') {
-                        $formations[] = [
-                            'titre' => $titre,
-                            'etablissement' => $etablissement,
-                            'dates' => $dates,
-                            'description' => $description,
-                        ];
+                    if ($titre && $etablissement && $dates) {
+                        $formations[] = compact('titre', 'etablissement', 'dates', 'description');
                     }
                 }
             }
         }
-        // Inverse l'ordre pour que la plus récente (dernière ajoutée) soit en haut
-        $formations = array_reverse($formations);
-        $candidat->formations = $formations;
+        $candidat->formations = array_reverse($formations);
 
+        // Expériences
+        $experiences = [];
+        if ($request->filled('experiences')) {
+            foreach ($request->experiences as $item) {
+                if (is_array($item)) {
+                    $poste = trim($item['poste'] ?? '');
+                    $entreprise = trim($item['entreprise'] ?? '');
+                    $dates = trim($item['dates'] ?? '');
+                    $description = trim($item['description'] ?? '');
+                    if ($poste && $entreprise && $dates) {
+                        $experiences[] = compact('poste', 'entreprise', 'dates', 'description');
+                    }
+                }
+            }
+        }
+        $candidat->experiences = array_reverse($experiences);
+
+        // Langues
+        $langues = [];
+        if ($request->filled('langues')) {
+            foreach ($request->langues as $langue => $niveau) {
+                $langue = trim($langue);
+                $niveau = trim($niveau);
+                if ($langue && $niveau) {
+                    $langues[$langue] = $niveau;
+                }
+            }
+        }
+        $candidat->langues = $langues;
+
+        // Centres d'intérêt
+        $candidat->interets = array_filter($request->interets ?? []);
+
+        // Photo
         if ($request->hasFile('photo')) {
             if ($candidat->photo && Storage::disk('public')->exists($candidat->photo)) {
                 Storage::disk('public')->delete($candidat->photo);
@@ -113,6 +140,9 @@ class ProfilController extends Controller
             $candidat->adresse,
             $candidat->linkedin,
             $candidat->formations,
+            $candidat->experiences,
+            $candidat->langues,
+            $candidat->interets,
         ];
 
         $filled = count(array_filter($fields, fn($f) => !empty($f)));
