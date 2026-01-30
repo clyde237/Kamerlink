@@ -9,16 +9,20 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('candidats', function (Blueprint $table) {
-            $table->json('experiences')->nullable();
-            $table->json('langues')->nullable();
-            $table->json('interets')->nullable();
+            if (!Schema::hasColumn('candidats', 'experiences')) {
+                $table->json('experiences')->nullable();
+            }
+
+            if (!Schema::hasColumn('candidats', 'interets')) {
+                $table->json('interets')->nullable();
+            }
         });
     }
 
     public function down(): void
     {
         Schema::table('candidats', function (Blueprint $table) {
-            $table->dropColumn(['experiences', 'langues', 'interets']);
+            $table->dropColumn(['experiences', 'interets']);
         });
     }
 };

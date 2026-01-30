@@ -21,17 +21,17 @@ class Candidat extends Model
         'linkedin',
         'formations',
         'experiences',
-        'langues',    
-        'interets',   
+        'langues',
+        'interets',
     ];
 
     protected $casts = [
-        'competences' => 'array',
-        'soft_skills' => 'array',
-        'formations' => 'array',
-        'experiences' => 'array',
-        'langues' => 'array',
-        'interets' => 'array',
+        'competences'   => 'array',
+        'soft_skills'   => 'array',
+        'experiences'   => 'array',
+        'formations'    => 'array',
+        'langues'       => 'array',
+        'interets'      => 'array',
     ];
 
     public function user()

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Candidat;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ProfilController extends Controller
@@ -14,6 +16,7 @@ class ProfilController extends Controller
     {
         $user = Auth::user();
         $candidat = $user->candidat;
+
         $candidaturesCount = $candidat?->candidatures()->count() ?? 0;
         $profilCompletion = $this->calculateProfileCompletion($candidat);
 
@@ -23,110 +26,131 @@ class ProfilController extends Controller
     public function update(Request $request)
     {
         $user = Auth::user();
-        $candidat = $user->candidat ?? abort(404);
+        $candidat = $user->candidat ?? abort(404, 'Profil candidat introuvable');
 
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'telephone' => 'required|string|max:20',
-            'adresse' => 'nullable|string|max:255',
-            'ville' => 'required|string|max:100',
-            'date_naissance' => 'nullable|date',
-            'linkedin' => 'nullable|url',
-            'niveau_etude' => ['required', Rule::in(['Master', 'Licence', 'BTS/DUT', 'Baccalauréat'])],
+        $validated = $request->validate([
+            'name'             => 'required|string|max:255',
+            'telephone'        => 'required|string|max:20',
+            'adresse'          => 'nullable|string|max:255',
+            'ville'            => 'required|string|max:100',
+            'date_naissance'   => 'nullable|date',
+            'linkedin'         => 'nullable|url|max:255',
+            'niveau_etude'     => ['required', Rule::in(['Master', 'Licence', 'BTS/DUT', 'Baccalauréat'])],
             'domaine_activite' => 'required|string|max:100',
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'competences' => 'nullable|array',
-            'competences.*' => 'string|max:50',
-            'soft_skills' => 'nullable|array',
-            'soft_skills.*' => 'string|max:50',
-            'formations' => 'nullable|array',
-            'experiences' => 'nullable|array',
-            'langues' => 'nullable|array',
-            'interets' => 'nullable|array',
-            'interets.*' => 'string|max:50',
+            'photo'            => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+
+            'competences'      => 'nullable|array',
+            'competences.*'    => 'string|max:50',
+            'soft_skills'      => 'nullable|array',
+            'soft_skills.*'    => 'string|max:50',
+            'interets'         => 'nullable|array',
+            'interets.*'       => 'string|max:50',
+
+            'experiences'      => 'nullable|array',
+            'experiences.*.poste'       => 'required_with:experiences|string|max:100',
+            'experiences.*.entreprise'  => 'required_with:experiences|string|max:100',
+            'experiences.*.dates'       => 'required_with:experiences|string|max:50',
+            'experiences.*.description' => 'nullable|string',
+
+            'formations'       => 'nullable|array',
+            'formations.*.titre'        => 'required_with:formations|string|max:100',
+            'formations.*.etablissement' => 'required_with:formations|string|max:100',
+            'formations.*.dates'        => 'required_with:formations|string|max:50',
+            'formations.*.description'  => 'nullable|string',
+
+            'langues'          => 'nullable|array',
+            'langues.*'        => 'string|in:Natif,Courant,Intermédiaire,Débutant',
         ]);
 
-        /** @var \App\Models\User|null $user */
-        $user->name = $request->name;
-        $user->save();
+        DB::transaction(function () use ($validated, $request, $user, $candidat) {
+            // Mise à jour utilisateur
+            /** @var \App\Models\User|null $user */
+            $user->name = $validated['name'];
+            $user->save();
 
-        $candidat->telephone = $request->telephone;
-        $candidat->adresse = $request->adresse;
-        $candidat->ville = $request->ville;
-        $candidat->date_naissance = $request->date_naissance;
-        $candidat->linkedin = $request->linkedin;
-        $candidat->niveau_etude = $request->niveau_etude;
-        $candidat->domaine_activite = $request->domaine_activite;
-        $candidat->competences = array_filter($request->competences ?? []);
-        $candidat->soft_skills = array_filter($request->soft_skills ?? []);
+            // Mise à jour candidat (champs simples)
+            $candidat->fill($request->only([
+                'telephone',
+                'adresse',
+                'ville',
+                'date_naissance',
+                'linkedin',
+                'niveau_etude',
+                'domaine_activite'
+            ]));
 
-        // Formations
-        $formations = [];
-        if ($request->filled('formations')) {
-            foreach ($request->formations as $item) {
-                if (is_array($item)) {
-                    $titre = trim($item['titre'] ?? '');
-                    $etablissement = trim($item['etablissement'] ?? '');
-                    $dates = trim($item['dates'] ?? '');
-                    $description = trim($item['description'] ?? '');
-                    if ($titre && $etablissement && $dates) {
-                        $formations[] = compact('titre', 'etablissement', 'dates', 'description');
+            // Photo
+            if ($request->hasFile('photo') && $request->file('photo')->isValid()) {
+                if ($candidat->photo && Storage::disk('public')->exists($candidat->photo)) {
+                    Storage::disk('public')->delete($candidat->photo);
+                }
+
+                $path = $request->file('photo')->store('photos/candidats', 'public');
+                $candidat->photo = $path;
+            }
+
+            // Tableaux castés en JSON automatiquement grâce au model
+            $candidat->competences  = array_filter($request->input('competences', []), 'trim');
+            $candidat->soft_skills  = array_filter($request->input('soft_skills', []), 'trim');
+            $candidat->interets     = array_filter($request->input('interets', []), 'trim');
+
+            // Langues (clé = langue, valeur = niveau)
+            $langues = [];
+            if ($request->filled('langues')) {
+                foreach ($request->input('langues') as $langue => $niveau) {
+                    $langue = trim($langue);
+                    $niveau = trim($niveau);
+                    if ($langue && $niveau) {
+                        $langues[$langue] = $niveau;
                     }
                 }
             }
-        }
-        $candidat->formations = array_reverse($formations);
+            $candidat->langues = $langues;
 
-        // Expériences
-        $experiences = [];
-        if ($request->filled('experiences')) {
-            foreach ($request->experiences as $item) {
-                if (is_array($item)) {
-                    $poste = trim($item['poste'] ?? '');
-                    $entreprise = trim($item['entreprise'] ?? '');
-                    $dates = trim($item['dates'] ?? '');
-                    $description = trim($item['description'] ?? '');
-                    if ($poste && $entreprise && $dates) {
-                        $experiences[] = compact('poste', 'entreprise', 'dates', 'description');
+            // Expériences (filtrage + reverse)
+            $experiences = [];
+            if ($request->filled('experiences')) {
+                foreach ($request->input('experiences') as $item) {
+                    if (
+                        is_array($item) &&
+                        trim($item['poste'] ?? '') &&
+                        trim($item['entreprise'] ?? '') &&
+                        trim($item['dates'] ?? '')
+                    ) {
+                        $experiences[] = array_map('trim', $item);
                     }
                 }
             }
-        }
-        $candidat->experiences = array_reverse($experiences);
+            $candidat->experiences = array_reverse($experiences);
 
-        // Langues
-        $langues = [];
-        if ($request->filled('langues')) {
-            foreach ($request->langues as $langue => $niveau) {
-                $langue = trim($langue);
-                $niveau = trim($niveau);
-                if ($langue && $niveau) {
-                    $langues[$langue] = $niveau;
+            // Formations (même logique)
+            $formations = [];
+            if ($request->filled('formations')) {
+                foreach ($request->input('formations') as $item) {
+                    if (
+                        is_array($item) &&
+                        trim($item['titre'] ?? '') &&
+                        trim($item['etablissement'] ?? '') &&
+                        trim($item['dates'] ?? '')
+                    ) {
+                        $formations[] = array_map('trim', $item);
+                    }
                 }
             }
-        }
-        $candidat->langues = $langues;
+            $candidat->formations = array_reverse($formations);
 
-        // Centres d'intérêt
-        $candidat->interets = array_filter($request->interets ?? []);
+            $candidat->save();
+        });
 
-        // Photo
-        if ($request->hasFile('photo')) {
-            if ($candidat->photo && Storage::disk('public')->exists($candidat->photo)) {
-                Storage::disk('public')->delete($candidat->photo);
-            }
-            $path = $request->file('photo')->store('photos/candidats', 'public');
-            $candidat->photo = $path;
-        }
-
-        $candidat->save();
-
-        return redirect()->route('candidat.profil')->with('success', 'Profil mis à jour avec succès !');
+        return redirect()->route('candidat.profil')
+            ->with('success', 'Profil mis à jour avec succès !');
     }
 
     private function calculateProfileCompletion($candidat)
     {
-        if (!$candidat) return 0;
+        if (!$candidat) {
+            return 0;
+        }
 
         $fields = [
             $candidat->telephone,
@@ -145,8 +169,8 @@ class ProfilController extends Controller
             $candidat->interets,
         ];
 
-        $filled = count(array_filter($fields, fn($f) => !empty($f)));
-        $total = count($fields);
+        $filled = count(array_filter($fields, fn($f) => !empty($f) && $f !== []));
+        $total  = count($fields);
 
         return $total > 0 ? round(($filled / $total) * 100) : 0;
     }
