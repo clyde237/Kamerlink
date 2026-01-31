@@ -146,8 +146,9 @@ Route::prefix('candidat')->name('candidat.')->group(function () {
         ->name('cv.generate');
 
 
-    Route::get('/cv/preview/{model}', [ProfilController::class, 'previewCV'])->name('candidat.cv.preview');
-    Route::get('/cv/download/{model}', [ProfilController::class, 'downloadCV'])->name('candidat.cv.download');
+    Route::get('/cv/modal',    [CvController::class, 'showModal'])->name('cv.modal');
+    Route::get('/cv/preview/{template}', [CvController::class, 'preview'])->name('cv.preview');
+    Route::get('/cv/download/{template}', [CvController::class, 'download'])->name('cv.download');
 });
 
 Route::middleware('auth')->group(function () {
