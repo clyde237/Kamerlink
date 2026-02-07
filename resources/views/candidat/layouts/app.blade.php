@@ -38,5 +38,7 @@
   <main class="pl-64 pt-16 flex-1 overflow-hidden">
     @yield('content')
   </main>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </body>
 </html>

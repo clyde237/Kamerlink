@@ -30,6 +30,14 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+
+        'email_notifications',
+        'push_notifications',
+        'newsletter',
+        'public_profile',
+        'email_search_allowed',
+        'preferred_language',
+        'preferred_timezone',
     ];
 
     /**
@@ -42,6 +50,20 @@ class User extends Authenticatable
         'remember_token',
         'two_factor_recovery_codes',
         'two_factor_secret',
+    ];
+
+    /**
+     * the attributes that should be casts
+     *
+     * @var array<boolean>
+     */
+
+    protected $casts = [
+        'email_notifications'   => 'boolean',
+        'push_notifications'    => 'boolean',
+        'newsletter'            => 'boolean',
+        'public_profile'        => 'boolean',
+        'email_search_allowed'  => 'boolean',
     ];
 
 

@@ -61,6 +61,25 @@
         }
     </style>
 
+
+    <style>
+        .animate-pulse-once {
+            animation: pulse 1.8s ease-in-out;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+    </style>
+
     <div class="flex flex-col h-full">
         <div class="flex-1 overflow-y-auto p-6">
             <div class="max-w-6xl mx-auto">
@@ -624,7 +643,7 @@
                             </div>
 
                             <!-- Paramètres du Compte -->
-                            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                            {{-- <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                                 <div class="flex items-center justify-between mb-6">
                                     <h3 class="text-xl font-semibold text-gray-900">Paramètres du Compte</h3>
                                     <button type="button"
@@ -724,7 +743,187 @@
                                         </div>
                                     </div>
                                 </div>
+                            </div> --}}
+
+                            <div x-data="accountSettings()" class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h3 class="text-xl font-semibold text-gray-900">Paramètres du Compte</h3>
+                                    <button type="button"
+                                        class="p-2 text-gray-500 hover:text-[#3B82F6] hover:bg-blue-50 rounded-lg transition-colors">
+                                        <span class="material-symbols-outlined">settings</span>
+                                    </button>
+                                </div>
+
+                                <div class="space-y-6">
+
+                                    <!-- Notifications -->
+                                    <div>
+                                        <h4 class="text-sm font-medium text-gray-700 mb-4">Préférences de Notification</h4>
+                                        <div class="space-y-4">
+                                            <!-- Email notifications -->
+                                            <div class="flex items-center justify-between">
+                                                <div>
+                                                    <p class="text-sm font-medium text-gray-900">Notifications par email
+                                                    </p>
+                                                    <p class="text-xs text-gray-500">Recevoir des notifications sur les
+                                                        nouvelles offres</p>
+                                                </div>
+                                                <div class="custom-switch"
+                                                    :class="{ 'active': settings.email_notifications }"
+                                                    @click="toggle('email_notifications')"></div>
+                                            </div>
+
+                                            <!-- Push notifications -->
+                                            <div class="flex items-center justify-between">
+                                                <div>
+                                                    <p class="text-sm font-medium text-gray-900">Notifications push</p>
+                                                    <p class="text-xs text-gray-500">Recevoir des notifications sur votre
+                                                        navigateur</p>
+                                                </div>
+                                                <div class="custom-switch"
+                                                    :class="{ 'active': settings.push_notifications }"
+                                                    @click="toggle('push_notifications')"></div>
+                                            </div>
+
+                                            <!-- Newsletter -->
+                                            <div class="flex items-center justify-between">
+                                                <div>
+                                                    <p class="text-sm font-medium text-gray-900">Newsletter hebdomadaire
+                                                    </p>
+                                                    <p class="text-xs text-gray-500">Recevoir un résumé des nouvelles
+                                                        offres</p>
+                                                </div>
+                                                <div class="custom-switch" :class="{ 'active': settings.newsletter }"
+                                                    @click="toggle('newsletter')"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Confidentialité -->
+                                    <div>
+                                        <h4 class="text-sm font-medium text-gray-700 mb-4">Confidentialité</h4>
+                                        <div class="space-y-4">
+                                            <div class="flex items-center justify-between">
+                                                <div>
+                                                    <p class="text-sm font-medium text-gray-900">Profil public</p>
+                                                    <p class="text-xs text-gray-500">Permettre aux recruteurs de voir votre
+                                                        profil</p>
+                                                </div>
+                                                <div class="custom-switch" :class="{ 'active': settings.public_profile }"
+                                                    @click="toggle('public_profile')"></div>
+                                            </div>
+
+                                            <div class="flex items-center justify-between">
+                                                <div>
+                                                    <p class="text-sm font-medium text-gray-900">Recherche par email</p>
+                                                    <p class="text-xs text-gray-500">Permettre la recherche par adresse
+                                                        email</p>
+                                                </div>
+                                                <div class="custom-switch"
+                                                    :class="{ 'active': settings.email_search_allowed }"
+                                                    @click="toggle('email_search_allowed')"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Préférences Générales -->
+                                    <div>
+                                        <h4 class="text-sm font-medium text-gray-700 mb-4">Préférences Générales</h4>
+                                        <div class="space-y-6">
+
+                                            {{-- <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">Langue
+                                                    préférée</label>
+                                                <select x-model="settings.preferred_language"
+                                                    @change="save('preferred_language', $event.target.value)"
+                                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3B82F6] text-sm">
+                                                    <option value="fr">Français</option>
+                                                    <option value="en">English</option>
+                                                </select>
+                                            </div> --}}
+
+                                            <!-- Le select langue (inchangé sauf suppression old() qui n'a pas de sens avec x-model) -->
+<div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">Langue préférée</label>
+    <select x-model="settings.preferred_language"
+            @change="save('preferred_language', $event.target.value)"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3B82F6] text-sm">
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+    </select>
+</div>
+
+                                            <div>
+                                                {{-- <label class="block text-sm font-medium text-gray-700 mb-2">Fuseau
+                                                    horaire</label>
+                                                <select x-model="settings.preferred_timezone"
+                                                    @change="save('preferred_timezone', $event.target.value)"
+                                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3B82F6] text-sm">
+                                                    <option value="Africa/Douala"
+                                                        {{ old('preferred_timezone', $user->preferred_timezone ?? 'Africa/Douala') == 'Africa/Douala' ? 'selected' : '' }}>
+                                                        Afrique/Douala (GMT+1)</option>
+                                                    <option value="Europe/Paris"
+                                                        {{ old('preferred_timezone', $user->preferred_timezone ?? 'Africa/Douala') == 'Europe/Paris' ? 'selected' : '' }}>
+                                                        Europe/Paris (GMT+1)</option>
+                                                    <option value="Europe/London"
+                                                        {{ old('preferred_timezone', $user->preferred_timezone ?? 'Africa/Douala') == 'Europe/London' ? 'selected' : '' }}>
+                                                        Europe/London (GMT+0 / GMT+1)</option>
+                                                    <option
+                                                        value="America/New_York"{{ old('preferred_timezone', $user->preferred_timezone ?? 'Africa/Douala') == 'America/New_York' ? 'selected' : '' }}>
+                                                        Amérique/New York (GMT-5 / GMT-4)</option>
+                                                    <option value="America/Chicago"
+                                                        {{ old('preferred_timezone', $user->preferred_timezone ?? 'Africa/Douala') == 'America/Chicago' ? 'selected' : '' }}>
+                                                        Amérique/Chicago (GMT-6 / GMT-5)</option>
+                                                    <option value="America/Los_Angeles"
+                                                        {{ old('preferred_timezone', $user->preferred_timezone ?? 'Africa/Douala') == 'America/Los_Angeles' ? 'selected' : '' }}>
+                                                        Amérique/Los Angeles (GMT-8 / GMT-7)</option>
+                                                    <option value="Asia/Tokyo"
+                                                        {{ old('preferred_timezone', $user->preferred_timezone ?? 'Africa/Douala') == 'Asia/Tokyo' ? 'selected' : '' }}>
+                                                        Asie/Tokyo (GMT+9)</option>
+                                                    <option value="Asia/Dubai"
+                                                        {{ old('preferred_timezone', $user->preferred_timezone ?? 'Africa/Douala') == 'Asia/Dubai' ? 'selected' : '' }}>
+                                                        Asie/Dubai (GMT+4)</option>
+                                                    <option
+                                                        value="Australia/Sydney"{{ old('preferred_timezone', $user->preferred_timezone ?? 'Africa/Douala') == 'Australia/Sydney' ? 'selected' : '' }}>
+                                                        Australie/Sydney (GMT+10 / GMT+11)</option>
+                                                    <option value="Africa/Johannesburg"
+                                                        {{ old('preferred_timezone', $user->preferred_timezone ?? 'Africa/Douala') == 'Africa/Johannesburg' ? 'selected' : '' }}>
+                                                        Afrique/Johannesburg (GMT+2)</option>
+                                                </select> --}}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Feedback -->
+                                    <div class="mt-4 min-h-[1.5rem] flex justify-end items-center gap-2 text-sm">
+                                        <template x-if="saving">
+                                            <div class="flex items-center text-gray-500">
+                                                <span
+                                                    class="material-symbols-outlined animate-spin mr-1 text-base">sync</span>
+                                                Enregistrement...
+                                            </div>
+                                        </template>
+                                        <template x-if="success">
+                                            <div class="flex items-center text-green-600">
+                                                <span class="material-symbols-outlined mr-1 text-base">check_circle</span>
+                                                Enregistré
+                                            </div>
+                                        </template>
+                                    </div>
+
+                                    <!-- Déconnexion -->
+                                    <div class="pt-6 border-t border-gray-200">
+                                        <div class="flex items-center justify-between">
+                                            <button type="button"
+                                                class="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100">
+                                                <span class="material-symbols-outlined">logout</span>
+                                                <span>Se déconnecter</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
+
                         </div>
                     </div>
                 </form>
@@ -1003,11 +1202,11 @@
                 const div = document.createElement("div");
                 div.className = "langue-item flex items-center justify-between bg-gray-50 p-3 rounded-lg";
                 div.innerHTML = `
-        <span class="text-sm text-gray-700">${escapeHtml(langue)}</span>
-        <span class="text-sm font-medium text-gray-900">${escapeHtml(niveau)}</span>
-        <span class="tag-delete text-red-600 cursor-pointer">×</span>
-        <input type="hidden" name="langues[${escapeHtml(langue)}]" value="${escapeHtml(niveau)}">
-    `;
+                    <span class="text-sm text-gray-700">${escapeHtml(langue)}</span>
+                    <span class="text-sm font-medium text-gray-900">${escapeHtml(niveau)}</span>
+                    <span class="tag-delete text-red-600 cursor-pointer">×</span>
+                    <input type="hidden" name="langues[${escapeHtml(langue)}]" value="${escapeHtml(niveau)}">
+                `;
 
                 // Suppression
                 div.querySelector(".tag-delete").onclick = () => {
@@ -1106,32 +1305,152 @@
             });
 
             document.getElementById("openCvModalBtn")?.addEventListener("click", async () => {
-    try {
-        const response = await fetch("{{ route('candidat.cv.modal') }}", {
-            headers: { "X-Requested-With": "XMLHttpRequest" }
-        });
+                try {
+                    const response = await fetch("{{ route('candidat.cv.modal') }}", {
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
 
-        if (!response.ok) throw new Error("Erreur chargement modal");
+                    if (!response.ok) throw new Error("Erreur chargement modal");
 
-        const html = await response.text();
-        document.body.insertAdjacentHTML("beforeend", html);
+                    const html = await response.text();
+                    document.body.insertAdjacentHTML("beforeend", html);
 
-        // Optionnel : fermer modal avec touche Échap
-        document.addEventListener("keydown", function(e) {
-            if (e.key === "Escape") {
-                document.getElementById("cvModal")?.remove();
-            }
-        });
-    } catch (error) {
-        alert("Impossible de charger les modèles de CV pour le moment.");
-        console.error(error);
-    }
-});
+                    // Optionnel : fermer modal avec touche Échap
+                    document.addEventListener("keydown", function(e) {
+                        if (e.key === "Escape") {
+                            document.getElementById("cvModal")?.remove();
+                        }
+                    });
+                } catch (error) {
+                    alert("Impossible de charger les modèles de CV pour le moment.");
+                    console.error(error);
+                }
+            });
 
             // Switches
-            document.querySelectorAll(".custom-switch").forEach(sw => {
-                sw.onclick = () => sw.classList.toggle("active");
-            });
+            // document.querySelectorAll(".custom-switch").forEach(sw => {
+            //     sw.onclick = () => sw.classList.toggle("active");
+            // });
         });
     </script>
+
+    {{-- <script>
+        function accountSettings() {
+            return {
+                saving: false,
+                success: false,
+
+                settings: {
+                    email_notifications: {{ json_encode($user->email_notifications ?? true) }},
+                    push_notifications: {{ json_encode($user->push_notifications ?? false) }},
+                    newsletter: {{ json_encode($user->newsletter ?? true) }},
+                    public_profile: {{ json_encode($user->public_profile ?? true) }},
+                    email_search_allowed: {{ json_encode($user->email_search_allowed ?? false) }},
+                    preferred_language: '{{ $user->preferred_language ?? 'fr' }}',
+                    preferred_timezone: '{{ $user->preferred_timezone ?? 'Africa/Douala' }}'
+                },
+
+                toggle(key) {
+                    this.settings[key] = !this.settings[key];
+                    this.save(key, this.settings[key]);
+                },
+
+                async save(key, value) {
+                    this.saving = true;
+                    this.success = false;
+
+                    const formData = new FormData();
+                    formData.append(key, typeof value === 'boolean' ? (value ? '1' : '0') : value);
+
+                    try {
+                        const response = await fetch('{{ route('candidat.profil.settings.update') }}', {
+                            method: 'PATCH',
+                            headers: {
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                'Accept': 'application/json'
+                            },
+                            body: formData
+                        });
+
+                        if (!response.ok) throw new Error('Erreur ' + response.status);
+
+                        this.success = true;
+                        setTimeout(() => this.success = false, 1800);
+
+                    } catch (err) {
+                        console.error('Erreur sauvegarde:', err);
+                        // Option : remettre l'ancienne valeur si tu veux rollback
+                        // this.settings[key] = !this.settings[key]; // pour les toggles
+                    } finally {
+                        this.saving = false;
+                    }
+                }
+            }
+        }
+    </script> --}}
+
+    <script>
+function accountSettings() {
+    return {
+        saving: false,
+        success: false,
+        error: false,
+        errorMessage: '',
+
+        settings: {
+            email_notifications:   {{ json_encode($user->email_notifications   ?? true) }},
+            push_notifications:    {{ json_encode($user->push_notifications    ?? false) }},
+            newsletter:            {{ json_encode($user->newsletter            ?? true) }},
+            public_profile:        {{ json_encode($user->public_profile        ?? true) }},
+            email_search_allowed:  {{ json_encode($user->email_search_allowed  ?? false) }},
+            preferred_language:    '{{ $user->preferred_language ?? 'fr' }}',   // ← CORRIGÉ : UNE SEULE LIGNE
+            preferred_timezone:    '{{ $user->preferred_timezone ?? 'Africa/Douala' }}'
+        },
+
+        toggle(key) {
+            this.settings[key] = !this.settings[key];
+            this.save(key, this.settings[key]);
+        },
+
+        async save(key, value) {
+            this.saving = true;
+            this.success = false;
+            this.error = false;
+            this.errorMessage = '';
+
+            const formData = new FormData();
+            formData.append(key, typeof value === 'boolean' ? (value ? '1' : '0') : value);
+
+            try {
+                const response = await fetch('{{ route("candidat.profil.settings.update") }}', {
+                    method: 'PATCH',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    },
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json().catch(() => ({}));
+                    throw new Error(errData.message || 'Erreur ' + response.status);
+                }
+
+                this.success = true;
+                setTimeout(() => this.success = false, 2000);
+
+            } catch (err) {
+                console.error('Erreur:', err);
+                this.error = true;
+                this.errorMessage = err.message || 'Impossible d’enregistrer';
+                setTimeout(() => this.error = false, 4000);
+            } finally {
+                this.saving = false;
+            }
+        }
+    }
+}
+</script>
 @endsection

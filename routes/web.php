@@ -144,11 +144,18 @@ Route::prefix('candidat')->name('candidat.')->group(function () {
 
     Route::get('/cv/generate', [CvController::class, 'generate'])
         ->name('cv.generate');
-
-
     Route::get('/cv/modal',    [CvController::class, 'showModal'])->name('cv.modal');
     Route::get('/cv/preview/{template}', [CvController::class, 'preview'])->name('cv.preview');
     Route::get('/cv/download/{template}', [CvController::class, 'download'])->name('cv.download');
+
+
+    // Route::patch('/profil/settings', [ProfilController::class, 'updateSettings'])
+    //     ->name('profil.settings.update')           // ← sans "candidat." ici
+    //     ->middleware('auth');
+
+
+    Route::patch('/profil/settings', [ProfilController::class, 'updateSettings'])
+        ->name('profil.settings.update');
 });
 
 Route::middleware('auth')->group(function () {
@@ -158,4 +165,5 @@ Route::middleware('auth')->group(function () {
     Route::put('/offres/{id}', [App\Http\Controllers\OffreController::class, 'update'])->name('offres.update');
     Route::delete('/offres/{id}', [App\Http\Controllers\OffreController::class, 'destroy'])->name('offres.destroy');
 });
+
 

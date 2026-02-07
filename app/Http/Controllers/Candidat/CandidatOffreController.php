@@ -27,7 +27,7 @@ class CandidatOffreController extends \App\Http\Controllers\Controller
             if ($request->filled('ville')) {
                 $query->where('ville', 'like', '%' . $request->ville . '%');
             }
-            // Salaire : version safe sans REGEXP (compatible MySQL <8)
+            // Salaire
             if ($request->filled('salary_min') && (int)$request->salary_min > 0) {
                 $salaryMin = (int)$request->salary_min;
                 $query->whereRaw(

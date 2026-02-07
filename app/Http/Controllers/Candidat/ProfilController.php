@@ -60,9 +60,29 @@ class ProfilController extends Controller
 
             'langues'          => 'nullable|array',
             'langues.*'        => 'string|in:Natif,Courant,Intermédiaire,Débutant',
+
+            'email_notification'  => 'boolean',
+            'push_notifications'  => 'boolean',
+            'newsletter'          => 'boolean',
+            'public_profile'      => 'boolean',
+            'email_search_allowed' => 'boolean',
+            'preferred_language'   => 'in:fr,en',
+            'preferred_timezone'   => 'timezone',
         ]);
 
+
+
+        if (isset($validated['preferred_language'])) {
+            session(['local' => $validated['preferred_language']]);
+        }
+
         DB::transaction(function () use ($validated, $request, $user, $candidat) {
+            // Mise à jour utilisateur
+            /** @var \App\Models\User|null $user */
+            $user->name = $validated['name'];
+            $user->save();
+
+
             // Mise à jour utilisateur
             /** @var \App\Models\User|null $user */
             $user->name = $validated['name'];
@@ -141,6 +161,13 @@ class ProfilController extends Controller
 
             $candidat->save();
         });
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Parametres enregistrés avec success'
+            ]);
+        }
 
         return redirect()->route('candidat.profil')
             ->with('success', 'Profil mis à jour avec succès !');
