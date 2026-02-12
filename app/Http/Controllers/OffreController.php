@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Offre;
 use Illuminate\Support\Facades\Auth;
+use App\Models\User;
+use App\Notifications\OffrePublieeNotification;
+use Illuminate\Support\Facades\Notification;
 
 class OffreController extends Controller
 {
@@ -65,6 +68,12 @@ class OffreController extends Controller
             'skills' => $request->skills,
             'status' => 'published',
         ]);
+
+        $candidats = User::where('role', 'candidat')->get();
+
+        foreach ($candidats as $candidat) {
+            $candidat->notify(new OffrePublieeNotification($offer));
+        }
 
         return response()->json([
             'success' => true,

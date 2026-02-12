@@ -11,7 +11,7 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   @vite(['resources/css/app.css','resources/js/app.js'])
   <!-- CSS personnalisé pour fixer le scroll -->
-  <style>
+  {{-- <style>
     /* Force body et html à ne jamais scroller */
     html, body {
       overflow: hidden !important;
@@ -29,13 +29,32 @@
       height: calc(100vh - 64px) !important; /* 64px = hauteur de la topbar */
       max-height: calc(100vh - 64px) !important;
     }
-  </style>
+  </style> --}}
+
+  <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #f8fafc; /* slate-50 très doux */
+            display: flex;
+            flex-direction: column;
+        }
+        #app {
+            display: flex;
+            flex: 1 1 auto;
+            min-height: 0; /* important pour flex enfant */
+        }
+    </style>
 </head>
 <body class="min-h-screen bg-gray-50 flex flex-col">
   @include('candidat.layouts.sidebar')
   @include('candidat.layouts.topbar')
 
-  <main class="pl-64 pt-16 flex-1 overflow-hidden">
+  <main class="pl-64 pt-16 flex-1 overflow-auto">
     @yield('content')
   </main>
 

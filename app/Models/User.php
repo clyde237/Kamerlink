@@ -10,6 +10,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Sanctum\HasApiTokens;
 
+use Illuminate\Notifications\DatabaseNotification;
+
 class User extends Authenticatable
 {
     use HasApiTokens;
@@ -96,4 +98,9 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+
+    /**
+     * @property-read \Illuminate\Database\Eloquent\Collection|DatabaseNotification[] $notifications
+     */
 }

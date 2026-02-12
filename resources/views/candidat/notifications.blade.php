@@ -4,235 +4,412 @@
 
 @section('content')
 
-    <!-- Header de la page -->
-    <div class="bg-white shadow-sm border-b border-gray-200 px-8 py-6">
-        <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-2xl font-bold text-gray-900">Notifications</h1>
-                <p class="text-gray-600 mt-1">Gérez vos alertes et messages importants</p>
-            </div>
-            <button class="bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors flex items-center rounded-button whitespace-nowrap" id="markAllRead">
-                <div class="w-4 h-4 flex items-center justify-center mr-2">
-                    <i class="ri-check-double-line"></i>
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight">Notifications</h1>
+                    <p class="mt-1.5 text-slate-600 text-sm sm:text-base">Suivez vos alertes et mises à jour importantes</p>
                 </div>
-                Tout marquer comme lu
-            </button>
+
+                <button id="markAllRead"
+                    class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-sky-600 text-white font-medium rounded-xl hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-400/40 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                    {{ $notifications->where('read_at', null)->count() === 0 ? 'disabled' : '' }}>
+                    <i class="ri-check-double-line text-lg"></i>
+                    Tout marquer comme lu
+                </button>
+            </div>
         </div>
-    </div>
+    </header>
 
     <!-- Filtres -->
-    <div class="mx-8 mt-6">
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <div class="flex items-center justify-between flex-wrap gap-4">
-                <div class="flex items-center space-x-4">
-                    <div class="flex items-center space-x-2">
-                        <span class="text-sm font-medium text-gray-700">Type :</span>
-                        <div class="flex bg-gray-100 rounded-lg p-1">
-                            <button class="px-3 py-1 text-sm font-medium rounded-lg filter-btn active bg-primary text-white" data-filter="all">Tous</button>
-                            <button class="px-3 py-1 text-sm font-medium rounded-lg filter-btn" data-filter="candidatures">Candidatures</button>
-                            <button class="px-3 py-1 text-sm font-medium rounded-lg filter-btn" data-filter="messages">Messages</button>
-                            <button class="px-3 py-1 text-sm font-medium rounded-lg filter-btn" data-filter="profil">Profil</button>
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+
+                <div class="flex flex-wrap items-center gap-6">
+                    <!-- Type -->
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm font-semibold text-slate-700 whitespace-nowrap">Type</span>
+                        <div class="inline-flex bg-slate-100 rounded-xl p-1">
+                            <button
+                                class="filter-type px-4 py-2 text-sm font-medium rounded-lg transition-all active bg-sky-600 text-white shadow-sm"
+                                data-type="all">Tous</button>
+                            <button
+                                class="filter-type px-4 py-2 text-sm font-medium rounded-lg transition-all hover:bg-slate-200"
+                                data-type="candidature">Candidatures</button>
+                            <button
+                                class="filter-type px-4 py-2 text-sm font-medium rounded-lg transition-all hover:bg-slate-200"
+                                data-type="message">Messages</button>
+                            <button
+                                class="filter-type px-4 py-2 text-sm font-medium rounded-lg transition-all hover:bg-slate-200"
+                                data-type="profil">Profil</button>
                         </div>
                     </div>
 
-                    <div class="flex items-center space-x-2">
-                        <span class="text-sm font-medium text-gray-700">Période :</span>
-                        <div class="flex bg-gray-100 rounded-lg p-1">
-                            <button class="px-3 py-1 text-sm font-medium rounded-lg date-filter-btn active bg-primary text-white" data-date="today">Aujourd'hui</button>
-                            <button class="px-3 py-1 text-sm font-medium rounded-lg date-filter-btn" data-date="week">Cette semaine</button>
-                            <button class="px-3 py-1 text-sm font-medium rounded-lg date-filter-btn" data-date="month">Ce mois</button>
+                    <!-- Période -->
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm font-semibold text-slate-700 whitespace-nowrap">Période</span>
+                        <div class="inline-flex bg-slate-100 rounded-xl p-1">
+                            <button
+                                class="filter-date px-4 py-2 text-sm font-medium rounded-lg transition-all active bg-sky-600 text-white shadow-sm"
+                                data-period="today">Aujourd'hui</button>
+                            <button
+                                class="filter-date px-4 py-2 text-sm font-medium rounded-lg transition-all hover:bg-slate-200"
+                                data-period="week">Semaine</button>
+                            <button
+                                class="filter-date px-4 py-2 text-sm font-medium rounded-lg transition-all hover:bg-slate-200"
+                                data-period="month">Mois</button>
                         </div>
                     </div>
                 </div>
 
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <i class="ri-search-line text-gray-400 text-sm"></i>
-                    </div>
-                    <input type="text" placeholder="Rechercher..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm w-64" id="searchNotifications">
+                <!-- Recherche -->
+                <div class="relative w-full lg:w-80">
+                    <i class="ri-search-line absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input id="searchInput" type="text" placeholder="Rechercher une notification..."
+                        class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:border-sky-400 focus:ring-2 focus:ring-sky-300/40 outline-none transition">
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
     <!-- Liste des notifications -->
-    <div class="mx-8 mt-6 mb-12">
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 divide-y divide-gray-200" id="notificationsList">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <div id="notificationsContainer"
+            class="bg-white rounded-2xl shadow-sm border border-slate-200 divide-y divide-slate-100">
 
-            <!-- Notification non lue - exemple -->
-            <div class="notification-item hover:bg-gray-50 transition-colors" data-type="candidatures" data-date="today" data-read="false">
-                <div class="flex items-start p-6">
-                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                        <i class="ri-file-user-line text-blue-600 text-lg"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-start justify-between">
-                            <div class="flex-1">
-                                <h3 class="font-semibold text-gray-900 mb-1">Nouvelle candidature reçue</h3>
-                                <p class="text-gray-700 mb-2">Sophie Martin a postulé pour le poste de Designer UX/UI Senior...</p>
-                                <div class="flex items-center text-sm text-gray-500">
-                                    <i class="ri-time-line mr-1"></i>
-                                    <span>Il y a 15 minutes</span>
-                                    <span class="mx-2">•</span>
-                                    <span class="text-blue-600">Candidatures</span>
-                                </div>
+            @forelse ($notifications as $notification)
+                <div class="notification-item group relative px-6 py-5 hover:bg-sky-50/60 transition-colors duration-200"
+                    data-id="{{ $notification->id }}" data-read="{{ $notification->read_at ? '1' : '0' }}"
+                    data-type="{{ $notification->data['type'] ?? 'autre' }}"
+                    data-date="{{ $notification->created_at->isToday() ? 'today' : ($notification->created_at->greaterThan(now()->subDays(7)) ? 'week' : 'older') }}"
+                    data-text="{{ strtolower($notification->data['message'] ?? '') }}">
+
+                    <div class="flex items-start gap-5">
+                        <div class="flex-shrink-0 mt-1">
+                            <div
+                                class="w-11 h-11 rounded-xl bg-sky-50 flex items-center justify-center ring-1 ring-sky-100/70">
+                                <i class="ri-notification-3-line text-sky-600 text-xl"></i>
                             </div>
-                            <div class="flex items-center space-x-2 ml-4">
-                                <div class="w-2 h-2 bg-primary rounded-full"></div>
-                                <div class="relative">
-                                    <button class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-lg notification-menu-btn">
-                                        <i class="ri-more-line"></i>
+                        </div>
+
+                        <div class="flex-1 min-w-0 space-x-1">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="flex-1">
+                                    <p class="text-slate-800 font-medium leading-relaxed line-clamp-2">
+                                        {{ $notification->data['message'] ?? 'Notification sans contenu' }}
+                                    </p>
+                                    <div class="mt-2.5 flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                                        <span class="flex items-center gap-1.5">
+                                            <i class="ri-time-line"></i>
+                                            {{ $notification->created_at->diffForHumans() }}
+                                        </span>
+                                        @if (isset($notification->data['type']))
+                                            <span
+                                                class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700">
+                                                {{ ucfirst($notification->data['type']) }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                    @if (!$notification->read_at)
+                                        <span class="w-2.5 h-2.5 bg-sky-500 rounded-full flex-shrink-0"></span>
+                                    @endif
+
+                                    <button class="context-menu-btn p-2 rounded-lg hover:bg-slate-100 transition"
+                                        data-id="{{ $notification->id }}">
+                                        <i class="ri-more-2-fill text-slate-500 text-lg"></i>
                                     </button>
-                                    <div class="notification-menu absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-20 w-48 hidden">
-                                        <button class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 mark-read-btn">Marquer comme lu</button>
-                                        <button class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50 delete-btn">Supprimer</button>
+
+                                    <div
+                                        class="context-menu absolute right-0 top-10 w-52 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-30 hidden origin-top-right transition-all duration-150 scale-95">
+                                        <button
+                                            class="mark-read-btn w-full text-left px-5 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-3"
+                                            data-action="toggle-read" data-id="{{ $notification->id }}">
+                                            <i class="ri-check-line text-lg"></i>
+                                            <span
+                                                class="read-text">{{ $notification->read_at ? 'Marquer non lu' : 'Marquer lu' }}</span>
+                                        </button>
+                                        <button
+                                            class="delete-btn w-full text-left px-5 py-2.5 text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-3"
+                                            data-action="delete" data-id="{{ $notification->id }}">
+                                            <i class="ri-delete-bin-line text-lg"></i>
+                                            Supprimer
+                                        </button>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Notification lue - autre exemple -->
-            <div class="notification-item hover:bg-gray-50 transition-colors opacity-75" data-type="profil" data-date="week" data-read="true">
-                <div class="flex items-start p-6">
-                    <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                        <i class="ri-user-settings-line text-purple-600 text-lg"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-start justify-between">
-                            <div class="flex-1">
-                                <h3 class="font-semibold text-gray-900 mb-1">Mise à jour de profil</h3>
-                                <p class="text-gray-700 mb-2">Pierre Kamga a mis à jour ses compétences et ajouté de nouvelles certifications...</p>
-                                <div class="flex items-center text-sm text-gray-500">
-                                    <i class="ri-time-line mr-1"></i>
-                                    <span>Il y a 4 heures</span>
-                                    <span class="mx-2">•</span>
-                                    <span class="text-purple-600">Profil</span>
-                                </div>
-                            </div>
-                            <div class="flex items-center space-x-2 ml-4">
-                                <div class="relative">
-                                    <button class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-lg notification-menu-btn">
-                                        <i class="ri-more-line"></i>
-                                    </button>
-                                    <div class="notification-menu absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-20 w-48 hidden">
-                                        <button class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 mark-unread-btn">Marquer comme non lu</button>
-                                        <button class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50 delete-btn">Supprimer</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            @empty
+                <div class="py-24 text-center text-slate-500">
+                    <i class="ri-notification-off-line text-6xl text-slate-300 mb-6 block"></i>
+                    <p class="text-lg font-medium text-slate-700">Aucune notification pour le moment</p>
+                    <p class="mt-2">Vous serez averti dès qu'il y aura du nouveau.</p>
                 </div>
-            </div>
-
-            <!-- Ajoute ici les autres notifications de la même façon -->
-
+            @endforelse
         </div>
 
-        <!-- État vide -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center hidden" id="emptyState">
-            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <i class="ri-notification-off-line text-gray-400 text-2xl"></i>
+        <div id="emptyFilteredState"
+            class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-12 text-center mt-6">
+            <i class="ri-filter-3-line text-6xl text-slate-300 mb-6 block"></i>
+            <h3 class="text-xl font-semibold text-slate-700 mb-3">Aucun résultat</h3>
+            <p class="text-slate-600">Ajustez les filtres ou la recherche pour voir d'autres notifications.</p>
+        </div>
+    </main>
+
+    <!-- Modal suppression -->
+    <div id="deleteConfirmModal" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-5 shadow-xl">
+            <div class="flex items-center gap-4 mb-5">
+                <div class="w-12 h-12 rounded-full bg-rose-100 flex items-center justify-center">
+                    <i class="ri-delete-bin-6-line text-rose-600 text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-slate-800">Confirmer la suppression</h3>
             </div>
-            <h3 class="text-lg font-medium text-gray-900 mb-2">Aucune notification</h3>
-            <p class="text-gray-600">Vous n'avez aucune notification correspondant aux filtres sélectionnés.</p>
+            <p class="text-slate-600 mb-8">Cette action est irréversible. La notification sera supprimée définitivement.</p>
+            <div class="flex justify-end gap-4">
+                <button id="cancelDelete"
+                    class="px-6 py-2.5 text-slate-700 font-medium hover:bg-slate-100 rounded-xl transition">Annuler</button>
+                <button id="confirmDelete"
+                    class="px-6 py-2.5 bg-rose-600 text-white font-medium rounded-xl hover:bg-rose-700 transition flex items-center gap-2">
+                    <i class="ri-delete-bin-line"></i>
+                    Supprimer
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- Modal de confirmation suppression -->
-    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden" id="deleteModal">
-        <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-            <div class="flex items-center mb-4">
-                <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
-                    <i class="ri-delete-bin-line text-red-600"></i>
-                </div>
-                <h3 class="text-lg font-semibold text-gray-900">Supprimer la notification</h3>
-            </div>
-            <p class="text-gray-600 mb-6">Êtes-vous sûr de vouloir supprimer cette notification ? Cette action est irréversible.</p>
-            <div class="flex justify-end space-x-3">
-                <button class="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 rounded-button whitespace-nowrap" id="cancelDelete">Annuler</button>
-                <button class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 rounded-button whitespace-nowrap" id="confirmDelete">Supprimer</button>
-            </div>
-        </div>
-    </div>
 
 @endsection
 
-
 @section('scripts')
     <script>
-        // Ton script de filtrage (copie-colle celui que tu avais)
-        document.addEventListener('DOMContentLoaded', function() {
-            const filterBtns = document.querySelectorAll('.filter-btn');
-            const dateFilterBtns = document.querySelectorAll('.date-filter-btn');
-            const notificationItems = document.querySelectorAll('.notification-item');
-            const emptyState = document.getElementById('emptyState');
-            const notificationsList = document.getElementById('notificationsList');
-            const searchInput = document.getElementById('searchNotifications');
+        document.addEventListener('DOMContentLoaded', () => {
 
-            let activeTypeFilter = 'all';
-            let activeDateFilter = 'today';
+            // ──────────────────────────────────────────────
+            // Sélecteurs
+            // ──────────────────────────────────────────────
+            const typeBtns = document.querySelectorAll('.filter-type');
+            const periodBtns = document.querySelectorAll('.filter-date');
+            const searchInput = document.getElementById('searchInput');
+            const items = document.querySelectorAll('.notification-item');
+            const container = document.getElementById('notificationsContainer');
+            const emptyFiltered = document.getElementById('emptyFilteredState');
+            const markAllBtn = document.getElementById('markAllRead');
+            const modal = document.getElementById('deleteConfirmModal');
+            const confirmDelete = document.getElementById('confirmDelete');
+            const cancelDelete = document.getElementById('cancelDelete');
 
-            function updateFilters() {
-                let visibleCount = 0;
-                const searchTerm = searchInput.value.toLowerCase();
+            let toDeleteId = null;
 
-                notificationItems.forEach(item => {
-                    const itemType = item.dataset.type;
-                    const itemDate = item.dataset.date;
-                    const itemText = item.textContent.toLowerCase();
+            // ──────────────────────────────────────────────
+            // Filtrage
+            // ──────────────────────────────────────────────
+            function applyFilters() {
+                const term = searchInput.value.toLowerCase().trim();
+                const activeType = document.querySelector('.filter-type.active')?.dataset.type || 'all';
+                const activePeriod = document.querySelector('.filter-date.active')?.dataset.period || 'today';
 
-                    const typeMatch = activeTypeFilter === 'all' || itemType === activeTypeFilter;
-                    const dateMatch = activeDateFilter === 'today' ? itemDate === 'today' :
-                                      activeDateFilter === 'week' ? ['today', 'week'].includes(itemDate) : true;
-                    const searchMatch = searchTerm === '' || itemText.includes(searchTerm);
+                let visible = 0;
 
-                    if (typeMatch && dateMatch && searchMatch) {
-                        item.style.display = 'block';
-                        visibleCount++;
-                    } else {
-                        item.style.display = 'none';
-                    }
+                items.forEach(item => {
+                    const matchType = activeType === 'all' || item.dataset.type === activeType;
+                    const matchPeriod = activePeriod === 'today' ? item.dataset.date === 'today' :
+                        activePeriod === 'week' ? ['today', 'week'].includes(item.dataset.date) : true;
+                    const matchSearch = term === '' || item.dataset.text.includes(term);
+
+                    const show = matchType && matchPeriod && matchSearch;
+                    item.style.display = show ? '' : 'none';
+                    if (show) visible++;
                 });
 
-                notificationsList.style.display = visibleCount === 0 ? 'none' : 'block';
-                emptyState.style.display = visibleCount === 0 ? 'block' : 'hidden';
+                container.style.display = visible > 0 ? '' : 'none';
+                emptyFiltered.classList.toggle('hidden', visible > 0);
             }
 
-            filterBtns.forEach(btn => {
-                btn.addEventListener('click', function() {
-                    filterBtns.forEach(b => b.classList.remove('active', 'bg-primary', 'text-white'));
-                    this.classList.add('active', 'bg-primary', 'text-white');
-                    activeTypeFilter = this.dataset.filter;
-                    updateFilters();
+            typeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    typeBtns.forEach(b => b.classList.remove('active', 'bg-indigo-600',
+                        'text-white', 'shadow-sm'));
+                    btn.classList.add('active', 'bg-indigo-600', 'text-white', 'shadow-sm');
+                    applyFilters();
                 });
             });
 
-            dateFilterBtns.forEach(btn => {
-                btn.addEventListener('click', function() {
-                    dateFilterBtns.forEach(b => b.classList.remove('active', 'bg-primary', 'text-white'));
-                    this.classList.add('active', 'bg-primary', 'text-white');
-                    activeDateFilter = this.dataset.date;
-                    updateFilters();
+            periodBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    periodBtns.forEach(b => b.classList.remove('active', 'bg-indigo-600',
+                        'text-white', 'shadow-sm'));
+                    btn.classList.add('active', 'bg-indigo-600', 'text-white', 'shadow-sm');
+                    applyFilters();
                 });
             });
 
-            searchInput.addEventListener('input', updateFilters);
+            searchInput.addEventListener('input', applyFilters);
 
-            // État initial
-            updateFilters();
+            // ──────────────────────────────────────────────
+            // Menu contextuel
+            // ──────────────────────────────────────────────
+            document.addEventListener('click', e => {
+                // Fermer tous les menus si clic ailleurs
+                if (!e.target.closest('.context-menu') && !e.target.closest('.context-menu-btn')) {
+                    document.querySelectorAll('.context-menu').forEach(m => m.classList.add('hidden'));
+                }
+            });
+
+            document.querySelectorAll('.context-menu-btn').forEach(btn => {
+                btn.addEventListener('click', e => {
+                    e.stopPropagation();
+                    const menu = btn.nextElementSibling;
+                    const isOpen = !menu.classList.contains('hidden');
+
+                    // Fermer tous les autres
+                    document.querySelectorAll('.context-menu').forEach(m => m.classList.add(
+                        'hidden'));
+
+                    if (!isOpen) {
+                        menu.classList.remove('hidden');
+                        menu.classList.remove('scale-95');
+                        menu.classList.add('scale-100');
+                    }
+                });
+            });
+
+            // ──────────────────────────────────────────────
+            // Actions (toggle read / delete)
+            // ──────────────────────────────────────────────
+            document.querySelectorAll('.mark-read-btn, .delete-btn').forEach(btn => {
+                btn.addEventListener('click', async function(e) {
+                    e.stopPropagation();
+                    const id = this.dataset.id;
+                    const action = this.dataset.action;
+                    const item = document.querySelector(`.notification-item[data-id="${id}"]`);
+
+                    if (action === 'toggle-read') {
+                        const currentlyRead = item.dataset.read === '1';
+                        const endpoint = currentlyRead ? '/notifications/unread' :
+                            '/notifications/read';
+
+                        try {
+                            const res = await fetch(endpoint, {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRF-TOKEN': document.querySelector(
+                                        'meta[name="csrf-token"]').content,
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                    id
+                                })
+                            });
+
+                            if (res.ok) {
+                                item.dataset.read = currentlyRead ? '0' : '1';
+                                const dot = item.querySelector('.bg-indigo-500');
+                                if (dot) dot.classList.toggle('hidden', !currentlyRead);
+
+                                const text = item.querySelector('.read-text');
+                                if (text) text.textContent = currentlyRead ? 'Marquer lu' :
+                                    'Marquer non lu';
+
+                                // Optionnel : refresh markAllRead disabled state
+                                const unreadCount = document.querySelectorAll(
+                                    '.notification-item[data-read="0"]').length;
+                                markAllBtn.disabled = unreadCount === 0;
+                            }
+                        } catch (err) {
+                            console.error('Erreur mark read/unread', err);
+                        }
+
+                    } else if (action === 'delete') {
+                        toDeleteId = id;
+                        modal.classList.remove('hidden');
+                    }
+
+                    // Fermer menu
+                    this.closest('.context-menu').classList.add('hidden');
+                });
+            });
+
+            // Confirmation suppression
+            confirmDelete.addEventListener('click', async () => {
+                if (!toDeleteId) return;
+                const item = document.querySelector(`.notification-item[data-id="${toDeleteId}"]`);
+
+                try {
+                    const res = await fetch(`/notifications/${toDeleteId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                                .content,
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    if (res.ok) {
+                        item.remove();
+                        applyFilters();
+
+                        // Vérifier s'il reste des notifications non lues
+                        const unread = document.querySelectorAll('.notification-item[data-read="0"]')
+                            .length;
+                        markAllBtn.disabled = unread === 0;
+
+                        modal.classList.add('hidden');
+                        toDeleteId = null;
+                    }
+                } catch (err) {
+                    console.error('Erreur suppression', err);
+                }
+            });
+
+            cancelDelete.addEventListener('click', () => {
+                modal.classList.add('hidden');
+                toDeleteId = null;
+            });
+
+            // Tout marquer lu
+            markAllBtn.addEventListener('click', async () => {
+                if (markAllBtn.disabled) return;
+
+                if (!confirm('Marquer toutes les notifications comme lues ?')) return;
+
+                try {
+                    const res = await fetch('/notifications/mark-all-read', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                                .content,
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    if (res.ok) {
+                        document.querySelectorAll('.notification-item[data-read="0"]').forEach(item => {
+                            item.dataset.read = '1';
+                            const dot = item.querySelector('.bg-indigo-500');
+                            if (dot) dot.classList.add('hidden');
+                            const text = item.querySelector('.read-text');
+                            if (text) text.textContent = 'Marquer non lu';
+                        });
+                        markAllBtn.disabled = true;
+                    }
+                } catch (err) {
+                    console.error('Erreur mark all read', err);
+                }
+            });
+
+            // Init
+            applyFilters();
         });
     </script>
-
-    <!-- Script des actions sur notifications (marquer lu / supprimer) -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // ... ton code pour les menus contextuels, markAllRead, modal suppression ...
-            // (copie le script notification-actions que tu avais)
-        });
-    </script>
-
 @endsection
