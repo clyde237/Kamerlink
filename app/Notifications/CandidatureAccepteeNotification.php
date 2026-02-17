@@ -58,7 +58,8 @@ class CandidatureAccepteeNotification extends Notification
             ->greeting('Bonjour ' . $notifiable->name)
             ->line('Bonne nouvelle ! Votre candidature a été acceptée.')
             ->action('Voir mes candidatures', url('/candidat/candidatures'))
-            ->line('Félicitations');
+            ->line('Félicitations')
+            ->success();
     }
 
     /**

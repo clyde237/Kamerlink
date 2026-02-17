@@ -28,7 +28,7 @@ class CandidatureRefuseeNotification extends Notification
      */
     public function via($notifiable)
     {
-       
+
 
         return ['database', 'mail'];
     }
@@ -42,7 +42,8 @@ class CandidatureRefuseeNotification extends Notification
             ->subject('Candidature refusée')
             ->greeting('Bonjour ' . $notifiable->name)
             ->line('Nous sommes désolés, votre candidature n’a pas été retenue.')
-            ->action('Voir mes candidatures', url('/candidat/candidatures'));
+            ->action('Voir mes candidatures', url('/candidat/candidatures'))
+            ->error();
     }
 
     public function toDatabase($notifiable)

@@ -30,6 +30,37 @@ use App\Http\Controllers\Candidat\ProfilController;
 
 use App\Http\Controllers\Candidat\CvController;
 
+
+
+
+
+
+
+
+use App\Notifications\TestBrevoNotification;
+use Illuminate\Support\Facades\Notification;
+
+
+
+
+
+
+// Route::get('/test-brevo', function () {
+//     // 1. Créez un objet utilisateur "à la volée" (pas besoin qu'il soit en BDD)
+//     // REMPLACEZ par votre propre adresse email réelle (Gmail, iCloud...)
+
+//     //dd(config('mail.mailers.smtp'), config('mail.default'));
+//     $emailCible = "pam20072007@gmail.com";
+
+//     // 2. Utilisation de la façade Notification pour envoyer à une adresse précise
+//     Notification::route('mail', $emailCible)
+//         ->notify(new TestBrevoNotification());
+
+//     return "L'email de test a été envoyé à : " . $emailCible;
+// });
+
+
+
 Route::get('/test-otp-mail', function () {
     $otp = rand(100000, 999999); // générer un code de test
 
