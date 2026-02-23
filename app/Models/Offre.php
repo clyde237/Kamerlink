@@ -18,8 +18,8 @@ class Offre extends Model
         'start_date',
         'salary',
         'education_level',
-        'departement',  // Nouveau
-        'ville',        // Nouveau
+        'departement',
+        'ville',
         'description',
         'missions',
         'skills',

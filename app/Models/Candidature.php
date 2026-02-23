@@ -22,7 +22,7 @@ class Candidature extends Model
     // Relations
     public function candidat()
     {
-        return $this->belongsTo(Candidat::class);
+        return $this->belongsTo(User::class, 'candidat_id');
     }
 
     public function offre()
