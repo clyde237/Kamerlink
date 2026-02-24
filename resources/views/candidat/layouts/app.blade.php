@@ -61,6 +61,8 @@
         @import "@fortawesome/fontawesome-free/scss/solid";
     </style>
 
+    @yield('scripts')       ← système "section"
+
 
 </head>
 

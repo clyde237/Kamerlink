@@ -30,11 +30,6 @@ class CandidatureAccepteeNotification extends Notification
      */
     public function via($notifiable)
     {
-        // $channels = ['database'];
-
-        // if($notifiable->email_notifications) {
-        //     $channels[] = 'mail';
-        // }
 
         return ['database', 'mail'];
     }
@@ -74,18 +69,4 @@ class CandidatureAccepteeNotification extends Notification
         ];
     }
 
-    // public function accepter($id)
-    // {
-    //     $candidature = Candidature::with('candidat.user')->findOrFail($id);
-
-    //     // Logique métier
-    //     $candidature->status = 'acceptee';
-    //     $candidature->save();
-
-    //     // NOTIFICATION
-    //     $candidature->candidat->user
-    //         ->notify(new CandidatureAccepteeNotification($candidature));
-
-    //     return redirect()->back()->with('success', 'Candidature acceptée');
-    // }
 }

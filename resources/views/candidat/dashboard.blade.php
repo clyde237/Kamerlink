@@ -5,71 +5,73 @@
 @section('content')
     <main class="flex-1 overflow-y-auto bg-[#F9FAFB] p-8">
 
+        <div class="grid grid-cols-5 gap-4 mb-5">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-50">
+                <div class="flex justify-between items-start mb-2">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Candidatures</p>
+                    <div class="bg-blue-50 p-2 rounded-lg text-blue-500 text-xs">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </div>
+                </div>
+                <p class="text-2xl font-bold">{{ $stats['total'] }}</p>
+                <p class="text-green-500 text-[10px] font-bold mt-1">
+                    ↑ +{{ $candidaturesSemaine }} cette semaine</p>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-50">
+                <div class="flex justify-between items-start mb-2">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Recommandations</p>
+                    <div class="bg-purple-50 p-2 rounded-lg text-purple-500 text-xs">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                </div>
+                <p class="text-2xl font-bold">24</p>
+                <p class="text-gray-400 text-[10px] mt-1">5 nouvelles aujourd'hui</p>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-50">
+                <div class="flex justify-between items-start mb-2">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Matching</p>
+                    <div class="text-blue-600 text-2xl">
+                        <i class="fa-solid fa-circle-notch"></i>
+                    </div>
+                </div>
+                <p class="text-2xl font-bold">{{ $matching }}%</p>
+                <p class="text-gray-400 text-[10px] mt-1">
+                    {{ $matching >= 80 ? 'Profil très attractif' : ($matching >= 50 ? 'Bon potentiel' : 'À améliorer') }}
+                </p>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-50">
+                <div class="flex justify-between items-start mb-2">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Messages</p>
+                    <div class="bg-orange-50 p-2 rounded-lg text-orange-500 text-xs relative">
+                        <i class="fa-solid fa-comment"></i>
+                        <span class="absolute top-1 right-1 w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
+                    </div>
+                </div>
+                <p class="text-2xl font-bold">{{ $messagesNonLus }}</p>
+                <a href="#" class="text-blue-600 text-[10px] font-bold mt-1">Voir les discussions</a>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-50">
+                <div class="flex justify-between items-start mb-2">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Alertes</p>
+                    <div class="bg-gray-50 p-2 rounded-lg text-gray-400 text-xs">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                </div>
+                <p class="text-2xl font-bold">2</p>
+                <p class="text-green-500 text-[10px] flex items-center gap-1 mt-1">
+                    <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span> Actives
+                </p>
+            </div>
+        </div>
+
         <div class="grid grid-cols-12 gap-8">
             <div class="col-span-9 space-y-8">
 
-                <div class="grid grid-cols-5 gap-4">
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-50">
-                        <div class="flex justify-between items-start mb-2">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Candidatures</p>
-                            <div class="bg-blue-50 p-2 rounded-lg text-blue-500 text-xs">
-                                <i class="fa-solid fa-paper-plane"></i>
-                            </div>
-                        </div>
-                        <p class="text-2xl font-bold">{{ $stats['total'] }}</p>
-                        <p class="text-green-500 text-[10px] font-bold mt-1">
-                            ↑ +{{ $candidaturesSemaine }} cette semaine</p>
-                    </div>
 
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-50">
-                        <div class="flex justify-between items-start mb-2">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Recommandations</p>
-                            <div class="bg-purple-50 p-2 rounded-lg text-purple-500 text-xs">
-                                <i class="fa-solid fa-briefcase"></i>
-                            </div>
-                        </div>
-                        <p class="text-2xl font-bold">24</p>
-                        <p class="text-gray-400 text-[10px] mt-1">5 nouvelles aujourd'hui</p>
-                    </div>
-
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-50">
-                        <div class="flex justify-between items-start mb-2">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Matching</p>
-                            <div class="text-blue-600 text-2xl">
-                                <i class="fa-solid fa-circle-notch"></i>
-                            </div>
-                        </div>
-                        <p class="text-2xl font-bold">{{ $matching }}%</p>
-                        <p class="text-gray-400 text-[10px] mt-1">
-                            {{ $matching >= 80 ? 'Profil très attractif' : ($matching >= 50 ? 'Bon potentiel' : 'À améliorer') }}
-                        </p>
-                    </div>
-
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-50">
-                        <div class="flex justify-between items-start mb-2">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Messages</p>
-                            <div class="bg-orange-50 p-2 rounded-lg text-orange-500 text-xs relative">
-                                <i class="fa-solid fa-comment"></i>
-                                <span class="absolute top-1 right-1 w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
-                            </div>
-                        </div>
-                        <p class="text-2xl font-bold">{{ $messagesNonLus }}</p>
-                        <a href="#" class="text-blue-600 text-[10px] font-bold mt-1">Voir les discussions</a>
-                    </div>
-
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-50">
-                        <div class="flex justify-between items-start mb-2">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Alertes</p>
-                            <div class="bg-gray-50 p-2 rounded-lg text-gray-400 text-xs">
-                                <i class="fa-solid fa-bell"></i>
-                            </div>
-                        </div>
-                        <p class="text-2xl font-bold">2</p>
-                        <p class="text-green-500 text-[10px] flex items-center gap-1 mt-1">
-                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span> Actives
-                        </p>
-                    </div>
-                </div>
 
                 <div>
                     <div class="flex justify-between items-center mb-4">
@@ -239,59 +241,9 @@
                         </tbody>
                     </table>
                 </div>
-
-                <footer class="flex justify-between items-center text-[10px] text-gray-400 py-4">
-                    <p>© 2026 FKBF KamerLink. Tous droits réservés.</p>
-                    <div class="flex gap-4">
-                        <a href="#">Confidentialité</a>
-                        <a href="#">Conditions</a>
-                        <a href="#">Aide</a>
-                    </div>
-                    <div class="flex gap-3">
-                        <i class="fa-brands fa-linkedin"></i>
-                        <i class="fa-brands fa-twitter"></i>
-                        <i class="fa-brands fa-facebook"></i>
-                    </div>
-                </footer>
             </div>
 
             <div class="col-span-3 space-y-8">
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-50">
-                    <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-sm font-bold text-gray-800">Prochaines étapes</h2>
-                        <span class="text-[10px] text-gray-400">3 tâches</span>
-                    </div>
-                    <div class="space-y-4">
-                        <div class="p-3 border rounded-xl flex items-start gap-3 bg-blue-50/30 border-blue-100">
-                            <input type="checkbox" checked class="mt-1 accent-blue-600">
-                            <div>
-                                <p class="text-[11px] font-bold text-gray-800">Compléter votre CV</p>
-                                <div class="w-full bg-gray-200 h-1 rounded-full mt-1 overflow-hidden">
-                                    <div class="bg-blue-600 h-1 w-[85%]"></div>
-                                </div>
-                                <p class="text-[9px] text-gray-400 mt-1">Actuellement à 85%</p>
-                            </div>
-                        </div>
-                        <div class="p-3 border rounded-xl flex items-start gap-3 border-gray-50">
-                            <input type="checkbox" class="mt-1">
-                            <div>
-                                <p class="text-[11px] font-bold text-gray-800">Répondre à UBA Bank</p>
-                                <p class="text-[9px] text-gray-400 mt-1">Message reçu hier à 14:30</p>
-                            </div>
-                        </div>
-                        <div class="p-3 border rounded-xl flex items-start gap-3 border-gray-50">
-                            <input type="checkbox" class="mt-1">
-                            <div>
-                                <p class="text-[11px] font-bold text-gray-800">Mettre à jour disponibilités</p>
-                                <p class="text-[9px] text-gray-400 mt-1">Dernière maj : il y a 2 mois</p>
-                            </div>
-                        </div>
-                        <button
-                            class="w-full py-2 flex items-center justify-center gap-2 text-blue-600 text-[11px] font-bold">
-                            <i class="fa-solid fa-plus"></i> Ajouter une tâche
-                        </button>
-                    </div>
-                </div>
 
                 {{-- <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-50">
                     <div class="flex justify-between items-center mb-6">
@@ -331,6 +283,95 @@
                         </div>
                     </div>
                 </div> --}}
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-50">
+
+                    {{-- En-tête --}}
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-sm font-bold text-gray-800">Prochaines étapes</h2>
+                        <span class="text-[10px] text-gray-400">
+                            {{ $taches->where('completee', false)->count() }}
+                            restante(s)
+                        </span>
+                    </div>
+
+                    {{-- Barre de progression globale --}}
+                    @php
+                        $totalTaches = $taches->count();
+                        $tachesFaites = $taches->where('completee', true)->count();
+                        $pourcentage = $totalTaches > 0 ? round(($tachesFaites / $totalTaches) * 100) : 0;
+                    @endphp
+
+                    <div class="mb-5">
+                        <div class="flex justify-between text-[9px] text-gray-400 mb-1">
+                            <span>{{ $tachesFaites }}/{{ $totalTaches }} étapes complétées</span>
+                            <span class="font-bold text-blue-600">{{ $pourcentage }}%</span>
+                        </div>
+                        <div class="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-blue-600 h-1.5 rounded-full transition-all duration-500"
+                                style="width: {{ $pourcentage }}%">
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Liste des tâches --}}
+                    <div class="space-y-3">
+                        @forelse ($taches as $tache)
+                            <div
+                                class="p-3 border rounded-xl flex items-center gap-3
+                                {{ $tache['completee'] ? 'bg-green-50/40 border-green-100' : 'bg-blue-50/20 border-blue-100' }}">
+
+                                {{-- Icône statut --}}
+                                <div
+                                    class="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center
+                                    {{ $tache['completee'] ? 'bg-green-500' : 'bg-blue-100' }}">
+                                    @if ($tache['completee'])
+                                        <i class="fa-solid fa-check text-white" style="font-size:9px"></i>
+                                    @else
+                                        <i class="fa-solid {{ $tache['icone'] }} text-blue-500"
+                                            style="font-size:9px"></i>
+                                    @endif
+                                </div>
+
+                                {{-- Texte --}}
+                                <div class="flex-1 min-w-0">
+                                    <p
+                                        class="text-[11px] font-bold truncate
+                                        {{ $tache['completee'] ? 'text-gray-400 line-through' : 'text-gray-800' }}">
+                                        {{ $tache['titre'] }}
+                                    </p>
+                                    <p class="text-[9px] text-gray-400 mt-0.5">
+                                        {{ $tache['detail'] }}
+                                    </p>
+                                </div>
+
+                                {{-- Bouton action --}}
+                                @if (!$tache['completee'] && $tache['lien'])
+                                    <a href="{{ $tache['lien'] }}"
+                                        class="flex-shrink-0 text-[9px] font-bold text-blue-600
+                                        px-2 py-1 bg-white border border-blue-200
+                                        rounded-lg hover:bg-blue-50 transition whitespace-nowrap">
+                                        Faire →
+                                    </a>
+                                @endif
+
+                            </div>
+
+                        @empty
+                            <div class="text-center py-6">
+                                <div
+                                    class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                                    <i class="fa-solid fa-trophy text-green-500 text-sm"></i>
+                                </div>
+                                <p class="text-[11px] font-bold text-gray-700">Profil 100% complet !</p>
+                                <p class="text-[9px] text-gray-400 mt-1">
+                                    Toutes les étapes sont complétées
+                                </p>
+                            </div>
+                        @endforelse
+                    </div>
+
+                </div>
             </div>
         </div>
     </main>

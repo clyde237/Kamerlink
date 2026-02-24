@@ -1,142 +1,3 @@
-{{-- @include('components.header')
-
-<x-guest-layout>
-
-    @push('scripts')
-        <script src="{{ asset('js/inscription-entreprise.js') }}" defer></script>
-    @endpush
-    <div class="mb-6 text-center">
-        <h1 class="text-2xl font-bold">Inscription Entreprise</h1>
-        <p class="text-gray-600">Créez votre compte et vos informations entreprise</p>
-    </div>
-
-    @if ($errors->any())
-        <div class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-red-700">
-            <ul class="list-disc pl-5">
-                @foreach ($errors->all() as $e)
-                    <li>{{ $e }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <form x-data="{ secteur: '{{ old('secteur_activite') }}' }" method="POST" action="{{ route('register.entreprise.store') }}">
-        @csrf
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-                <label class="block text-sm font-medium">Nom de l'entreprise *</label>
-                <input name="nom_entreprise" value="{{ old('nom_entreprise') }}" class="mt-1 w-full border rounded px-3 py-2" required>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium">Identifiant unique *</label>
-                <input name="identifiant_unique" value="{{ old('identifiant_unique') }}" class="mt-1 w-full border rounded px-3 py-2" required>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium">Secteur d'activité *</label>
-                <select name="secteur_activite" x-model="secteur" class="mt-1 w-full border rounded px-3 py-2" required>
-                    <option value="">-- Sélectionnez --</option>
-                    <option>Informatique</option>
-                    <option>Commerce</option>
-                    <option>Banque</option>
-                    <option>BTP</option>
-                    <option>Agroalimentaire</option>
-                    <option>Énergie</option>
-                    <option>Autre</option> <!-- dernière position -->
-                </select>
-            </div>
-
-            <div x-show="secteur === 'Autre'">
-                <label class="block text-sm font-medium">Précisez le secteur *</label>
-                <input name="secteur_personnalise" value="{{ old('secteur_personnalise') }}" class="mt-1 w-full border rounded px-3 py-2">
-            </div>
-
-            <div class="md:col-span-2">
-                <label class="block text-sm font-medium">Adresse *</label>
-                <input name="adresse" value="{{ old('adresse') }}" class="mt-1 w-full border rounded px-3 py-2" required>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium">Région *</label>
-                <input name="region" value="{{ old('region') }}" class="mt-1 w-full border rounded px-3 py-2" required>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium">Ville *</label>
-                <input name="ville" value="{{ old('ville') }}" class="mt-1 w-full border rounded px-3 py-2" required>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium">Quartier (optionnel)</label>
-                <input name="quartier" value="{{ old('quartier') }}" class="mt-1 w-full border rounded px-3 py-2">
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium">Email professionnel (login) *</label>
-                <input type="email" name="email_professionnel" value="{{ old('email_professionnel') }}" class="mt-1 w-full border rounded px-3 py-2" required>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium">Site web (optionnel)</label>
-                <input name="site_web" value="{{ old('site_web') }}" class="mt-1 w-full border rounded px-3 py-2">
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium">Nom du responsable *</label>
-                <input name="nom_responsable" value="{{ old('nom_responsable') }}" class="mt-1 w-full border rounded px-3 py-2" required>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium">Fonction du responsable *</label>
-                <input name="fonction_responsable" value="{{ old('fonction_responsable') }}" class="mt-1 w-full border rounded px-3 py-2" required>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium">Téléphone du responsable *</label>
-                <input name="telephone_responsable" value="{{ old('telephone_responsable') }}" class="mt-1 w-full border rounded px-3 py-2" required>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium">Email du responsable *</label>
-                <input type="email" name="email_responsable" value="{{ old('email_responsable') }}" class="mt-1 w-full border rounded px-3 py-2" required>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium">Nombre d'employés *</label>
-                <select name="nombre_employes" class="mt-1 w-full border rounded px-3 py-2" required>
-                    <option value="">-- Sélectionnez --</option>
-                    <option>1-5</option>
-                    <option>6-20</option>
-                    <option>21-50</option>
-                    <option>51-200</option>
-                    <option>200+</option>
-                </select>
-            </div>
-
-            <div class="md:col-span-2">
-                <label class="block text-sm font-medium">Description (optionnel)</label>
-                <textarea name="description" class="mt-1 w-full border rounded px-3 py-2" rows="3">{{ old('description') }}</textarea>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium">Mot de passe *</label>
-                <input type="password" name="password" class="mt-1 w-full border rounded px-3 py-2" required>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium">Confirmation du mot de passe *</label>
-                <input type="password" name="password_confirmation" class="mt-1 w-full border rounded px-3 py-2" required>
-            </div>
-        </div>
-
-        <div class="mt-6">
-            <button class="w-full bg-green-600 text-white font-semibold py-2 rounded">Créer mon compte entreprise</button>
-        </div>
-    </form>
-</x-guest-layout> --}}
-
 @include('components.header')
 
 <x-guest-layout>
@@ -260,7 +121,7 @@
                             <label class="block text-sm font-medium mb-1">NUI (Numéro d'Identification Unique) <span class="text-red-500">*</span></label>
                             <input type="text" id="niu" name="identifiant_unique" value="{{ old('identifiant_unique') }}"
                                    class="mt-1 w-full px-3 py-2 border rounded-md focus:ring-blue-500 focus:border-blue-500 @error('identifiant_unique') border-red-500 @enderror"
-                                   placeholder="P9876543216734" required pattern="[A-Za-z0-9]{14}">
+                                   placeholder="M9876543216734" required pattern="[A-Za-z0-9]{14}">
                             @error('identifiant_unique')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
@@ -503,8 +364,8 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div class="relative">
                             <label class="block text-sm font-medium mb-1">Mot de passe <span class="text-red-500">*</span></label>
-                            <input  id="password" 
-                                    type="password" 
+                            <input  id="password"
+                                    type="password"
                                     name="password"
                                    class="mt-1 w-full px-3 py-2 border rounded-md focus:ring-blue-500 focus:border-blue-500 @error('password') border-red-500 @enderror" required>
                             @error('password') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
@@ -512,12 +373,12 @@
                             <span id="togglePassword" class="absolute right-3  bottom-1/2 top-1/2 transform -translate-y-1/2 cursor-pointer text-gray-600">
                                 <i class="fa-solid fa-eye text-2xl"></i>
                             </span>
-   
+
                         </div>
 
                         <div class="relative">
                             <label class="block text-sm font-medium mb-1">Confirmation du mot de passe <span class="text-red-500">*</span></label>
-                            <input type="password" 
+                            <input type="password"
                                     id="password_confirmation"
                                     name="password_confirmation"
                                    class="mt-1 w-full px-3 py-2 border rounded-md focus:ring-blue-500 focus:border-blue-500 @error('password_confirmation') border-red-500 @enderror" required>

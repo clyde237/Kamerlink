@@ -50,7 +50,7 @@ class CandidatureRefuseeNotification extends Notification
     {
         return [
             'message' => 'Votre Candidature pour " '. $this->candidature->offre->title. '" a été refusée',
-            'type' => 'candidatures',
+            'type' => 'candidature',
             'candidatures_id' => $this->candidature->id,
         ];
     }
