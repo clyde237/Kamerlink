@@ -149,6 +149,11 @@ Route::prefix('entreprise')->name('entreprise.')->group(function () {
     Route::get('/candidatures/{id}', [EntrepriseCandidatures::class, 'show'])->name('candidatures.show');
     Route::get('/candidatures',    [EntrepriseCandidatures::class, 'index'])->name('candidatures');
     Route::get('/chatbox',    [EntrepriseChatbox::class, 'index'])->name('chatbox');
+    Route::get('/chatbox/{id}/messages', [EntrepriseChatbox::class, 'messages'])->name('chatbox.messages');
+    Route::get('/chatbox/{id}/poll', [EntrepriseChatbox::class, 'poll'])->name('chatbox.poll');
+    Route::post('/chatbox/{id}/send', [EntrepriseChatbox::class, 'send'])->name('chatbox.send');
+    Route::post('/chatbox/{id}/typing', [EntrepriseChatbox::class, 'typing'])->name('chatbox.typing');
+    Route::get('/chatbox/list', [EntrepriseChatbox::class, 'list'])->name('chatbox.list');
     Route::get('/notifications',    [EntrepriseNotifications::class, 'index'])->name('notifications');
     Route::get('/profil',    [EntrepriseProfil::class, 'index'])->name('profil');
 });
@@ -170,6 +175,10 @@ Route::middleware(['auth'])
     Route::delete('/candidatures/{id}', [CandidatCandidatures::class, 'destroy'])->name('candidatures.destroy');
     Route::get('/candidatures', [CandidatCandidatures::class, 'index'])->name('candidatures');
     Route::get('/chatbox', [CandidatChatbox::class, 'index'])->name('chatbox');
+    Route::get('/chatbox/{id}/messages', [CandidatChatbox::class, 'messages'])->name('chatbox.messages');
+    Route::get('/chatbox/{id}/poll', [CandidatChatbox::class, 'poll'])->name('chatbox.poll');
+    Route::post('/chatbox/{id}/send', [CandidatChatbox::class, 'send'])->name('chatbox.send');
+    Route::post('/chatbox/{id}/typing', [CandidatChatbox::class, 'typing'])->name('chatbox.typing');
     Route::get('/notifications', [CandidatNotifications::class, 'index'])->name('notifications');
     Route::get('/profil',       [CandidatProfil::class, 'index'])->name('profil');
     Route::patch('/profil', [CandidatProfil::class, 'update'])->name('profil.update');

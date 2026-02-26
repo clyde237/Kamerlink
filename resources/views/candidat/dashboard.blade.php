@@ -25,8 +25,8 @@
                         <i class="fa-solid fa-briefcase"></i>
                     </div>
                 </div>
-                <p class="text-2xl font-bold">24</p>
-                <p class="text-gray-400 text-[10px] mt-1">5 nouvelles aujourd'hui</p>
+                <p class="text-2xl font-bold">{{ $totalRecommandations }}</p>
+                <p class="text-gray-400 text-[10px] mt-1">{{ $nouvellesAujourdhui }} nouvelles aujourd'hui</p>
             </div>
 
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-50">
@@ -51,7 +51,8 @@
                     </div>
                 </div>
                 <p class="text-2xl font-bold">{{ $messagesNonLus }}</p>
-                <a href="#" class="text-blue-600 text-[10px] font-bold mt-1">Voir les discussions</a>
+                <a href="{{ route('candidat.chatbox') }}" class="text-blue-600 text-[10px] font-bold mt-1">Voir les discussions</a>
+                {{-- <a href="#" class="text-blue-600 text-[10px] font-bold mt-1">Voir les discussions</a> --}}
             </div>
 
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-50">
@@ -61,9 +62,14 @@
                         <i class="fa-solid fa-bell"></i>
                     </div>
                 </div>
-                <p class="text-2xl font-bold">2</p>
-                <p class="text-green-500 text-[10px] flex items-center gap-1 mt-1">
+                <p class="text-2xl font-bold">{{ $alertes }}</p>
+                {{-- <p class="text-green-500 text-[10px] flex items-center gap-1 mt-1">
                     <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span> Actives
+                </p> --}}
+
+                <p class="{{ $alertes > 0 ? 'text-green-500' : 'text-gray-400' }} text-[10px] flex items-center gap-1 mt-1">
+                    <span class="w-1.5 h-1.5 {{ $alertes > 0 ? 'bg-green-500' : 'bg-gray-300' }} rounded-full"></span>
+                    {{ $alertes > 0 ? 'Actives' : 'Aucune alerte' }}
                 </p>
             </div>
         </div>

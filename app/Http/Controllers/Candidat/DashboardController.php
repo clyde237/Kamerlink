@@ -44,30 +44,6 @@ class DashboardController extends Controller
                 ->get();
 
             $matching = $this->calculateMatchingScore($candidat);
-
-
-            //gestion des tâches de manier automatique
-
-            // CV
-            // $cvPresent = !empty($candidat->cv_path) && $candidat->cv_path !== null;
-
-            // if (!$cvPresent) {
-            //     $taches->push([
-            //         'titre'     => 'Télécharger votre CV',
-            //         'detail'    => 'Augmentez vos chances auprès des recruteurs',
-            //         'completee' => false,
-            //         'lien'      => route('candidat.profil'),  // ← redirige vers profil, pas cv.modal
-            //         'icone'     => 'fa-file-arrow-up',
-            //     ]);
-            // } else {
-            //     $taches->push([
-            //         'titre'     => 'CV téléchargé',
-            //         'detail'    => 'Votre CV est disponible pour les recruteurs',
-            //         'completee' => true,
-            //         'lien'      => null,
-            //         'icone'     => 'fa-file-check',
-            //     ]);
-            // }
             // Photo de profil
             if (!$candidat->photo) {
                 $taches->push([
@@ -135,14 +111,39 @@ class DashboardController extends Controller
             //         'icone'     => 'fa-comment-dots',
             //     ]);
             // }
+
+            $messagesNonLus = \App\Models\Conversation::whereHas('messages', function ($q) use ($candidat) {
+                $q->where('sender_type', 'entreprise')
+                    ->where('lu_candidat', false);
+            })->where('candidat_id', $candidat->id)->count();
+
+            if ($messagesNonLus > 0) {
+                $taches->push([
+                    'titre'     => 'Répondre à vos messages',
+                    'detail'    => $messagesNonLus . ' message(s) non lu(s) en attente',
+                    'completee' => false,
+                    'lien'      => route('candidat.chatbox'),
+                    'icone'     => 'fa-comment-dots',
+                ]);
+            }
         }
 
-        $messagesNonLus = $user->unreadNotifications()->count();
+        // $messagesNonLus = $user->unreadNotifications()->count();
 
         $offresRecommandees = Offre::where('status', 'published')
             ->latest()
             ->take(3)
             ->get();
+
+        // ✅ Compteur total des offres recommandées
+        $totalRecommandations = Offre::where('status', 'published')->count();
+
+        // ✅ Nouvelles offres aujourd'hui
+        $nouvellesAujourdhui = Offre::where('status', 'published')
+            ->whereDate('created_at', today())
+            ->count();
+
+        $alertes = $user->unreadNotifications()->count();
 
         return view('candidat.dashboard', compact(
             'stats',
@@ -151,7 +152,10 @@ class DashboardController extends Controller
             'matching',
             'messagesNonLus',
             'offresRecommandees',
-            'taches'
+            'taches',
+            'totalRecommandations',
+            'nouvellesAujourdhui',
+            'alertes',
         ));
     }
 

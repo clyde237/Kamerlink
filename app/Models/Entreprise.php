@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\User;
 
 class Entreprise extends Model
 {
@@ -31,7 +32,7 @@ class Entreprise extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function offres() 
+    public function offres()
     {
         return $this->hasMany(Offre::class);
     }

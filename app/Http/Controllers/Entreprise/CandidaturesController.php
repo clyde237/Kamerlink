@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Entreprise;
 use App\Http\Controllers\Controller;
 use App\Models\Candidature;
 use App\Models\Offre;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Notifications\CandidatureAccepteeNotification;
 use App\Notifications\CandidatureRefuseeNotification;
+
+use App\Models\Conversation;
 class CandidaturesController extends Controller
 {
     public function index(Request $request)
@@ -61,26 +64,6 @@ class CandidaturesController extends Controller
         return view('entreprise.candidatures', compact('candidatures', 'stats', 'offres'));
     }
 
-    // public function updateStatut(Request $request, $id)
-    // {
-    //     $validated = $request->validate([
-    //         'statut' => 'required|in:nouveau,en-cours,accepte,refuse'
-    //     ]);
-
-    //     $entreprise = Auth::user()->entreprise;
-
-    //     $candidature = Candidature::whereHas('offre', function ($q) use ($entreprise) {
-    //         $q->where('entreprise_id', $entreprise->id);
-    //     })->findOrFail($id);
-
-    //     $candidature->update(['statut' => $validated['statut']]);
-
-    //     return response()->json([
-    //         'success' => true,
-    //         'message' => 'Statut mis à jour avec succès.'
-    //     ]);
-    // }
-
     public function updateStatut(Request $request, $id)
     {
         $validated = $request->validate([
@@ -100,6 +83,14 @@ class CandidaturesController extends Controller
         if ($validated['statut'] === 'accepte') {
             $candidature->candidat->user
                 ->notify(new CandidatureAccepteeNotification($candidature));
+
+            Conversation::firstOrCreate(
+                ['candidature_id' => $candidature->id],
+                [
+                    'candidat_id' => $candidature->candidat_id,
+                    'entreprise_id' => $candidature->offre->entreprise_id,
+                ]
+            );
         }
 
         if ($validated['statut'] === 'refuse') {
