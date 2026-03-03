@@ -93,13 +93,30 @@ Route::get('/reset-password/{email?}', [ForgotPasswordController::class, 'showRe
 // Enregistrement du nouveau mot de passe
 Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])->name('password.reset');
 
+// Route::get('/', function () {
+//     return view('home');
+// })->name('home');
+
+// Route::get('/a-propos', function () {
+//     return view('a-propos');
+// })->name('a-propos');
+
+
 Route::get('/', function () {
     return view('home');
 })->name('home');
 
+Route::get('/offres-accueil', function () {
+    return view('offres-accueil');
+})->name('offres-accueil');
+
 Route::get('/a-propos', function () {
     return view('a-propos');
 })->name('a-propos');
+
+Route::get('/contact', function () {
+    return view('contact');
+})->name('contact');
 
 
 
