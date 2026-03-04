@@ -10,6 +10,8 @@ use App\Http\Controllers\Entreprise\OffresController as EntrepriseOffres;
 use App\Http\Controllers\Entreprise\CandidaturesController as EntrepriseCandidatures;
 use App\Http\Controllers\Entreprise\ChatboxController as EntrepriseChatbox;
 use App\Http\Controllers\Entreprise\NotificationsController as EntrepriseNotifications;
+use App\Http\Controllers\Entreprise\RappelController;
+use App\Http\Controllers\Entreprise\SearchController;
 
 use App\Http\Controllers\Candidat\DashboardController as CandidatDashboard;
 use App\Http\Controllers\Candidat\CandidatOffreController;
@@ -42,23 +44,6 @@ use App\Notifications\TestBrevoNotification;
 use Illuminate\Support\Facades\Notification;
 
 
-
-
-
-
-// Route::get('/test-brevo', function () {
-//     // 1. Créez un objet utilisateur "à la volée" (pas besoin qu'il soit en BDD)
-//     // REMPLACEZ par votre propre adresse email réelle (Gmail, iCloud...)
-
-//     //dd(config('mail.mailers.smtp'), config('mail.default'));
-//     $emailCible = "pam20072007@gmail.com";
-
-//     // 2. Utilisation de la façade Notification pour envoyer à une adresse précise
-//     Notification::route('mail', $emailCible)
-//         ->notify(new TestBrevoNotification());
-
-//     return "L'email de test a été envoyé à : " . $emailCible;
-// });
 
 
 
@@ -160,6 +145,13 @@ Route::middleware('guest')->group(function () {
  */
 Route::prefix('entreprise')->name('entreprise.')->group(function () {
     Route::get('/dashboard', [EntrepriseDashboard::class, 'index'])->name('dashboard');
+    Route::get('/rappels', [RappelController::class, 'index'])->name('rappels.index');
+    Route::post('/rappels', [RappelController::class, 'store'])->name('rappels.store');
+    Route::patch('/rappels/{id}/toggle', [RappelController::class, 'toggle'])->name('rappels.toggle');
+    Route::delete('/rappels/{id}', [RappelController::class, 'destroy'])->name('rappels.destroy');
+    Route::post('/notifications/mark-all-read', [EntrepriseNotifications::class, 'markAllRead'])
+        ->name('notifications.markAllRead');
+    Route::get('/search', [SearchController::class, 'search'])->name('search');
     Route::get('/offres',    [EntrepriseOffres::class, 'index'])->name('offres');
     Route::get('/candidatures',    [EntrepriseCandidatures::class, 'index'])->name('candidatures');
     Route::patch('/candidatures/{id}/statut', [EntrepriseCandidatures::class, 'updateStatut'])->name('candidatures.updateStatut');

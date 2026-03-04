@@ -1,6 +1,6 @@
 @extends('entreprise.layouts.app')
 
-@section('title', 'Profil Entreprise')
+@section('title', 'Candidatures Entreprise')
 
 @section('content')
 
@@ -91,7 +91,7 @@
         <div class="bg-white rounded-[10px] shadow-[4px] border border-gray-200 p-4 mb-6">
             <div class="flex items-center justify-between flex-shrink">
                 <div class="flex items-center space-x-4">
-                    <div class="flex bg-gray-100 rounded-lg p-1">
+                    {{-- <div class="flex bg-gray-100 rounded-lg p-1">
                         <button
                             class="px-4 py-2 text-sm font-medium text-white bg-[#00bcd4] rounded-[12px] transition-colors \!rounded-[8px] whitespace-nowrap"
                             data-status-filter="all">Tous</button>
@@ -107,7 +107,30 @@
                         <button
                             class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 transition-colors !rounded-button whitespace-nowrap"
                             data-status-filter="refuse">Refusé</button>
-                    </div>
+                    </div> --}}
+
+                    <div class="flex bg-gray-100 rounded-lg p-1 gap-1">
+    <button
+        class="filtre-cand px-4 py-2 text-sm font-medium rounded-md transition-all
+               bg-[#00bcd4] text-white"
+        data-status-filter="all">Tous</button>
+    <button
+        class="filtre-cand px-4 py-2 text-sm font-medium rounded-md transition-all
+               text-gray-600 hover:text-gray-800"
+        data-status-filter="nouveau">Nouveau</button>
+    <button
+        class="filtre-cand px-4 py-2 text-sm font-medium rounded-md transition-all
+               text-gray-600 hover:text-gray-800"
+        data-status-filter="en-cours">En cours</button>
+    <button
+        class="filtre-cand px-4 py-2 text-sm font-medium rounded-md transition-all
+               text-gray-600 hover:text-gray-800"
+        data-status-filter="accepte">Accepté</button>
+    <button
+        class="filtre-cand px-4 py-2 text-sm font-medium rounded-md transition-all
+               text-gray-600 hover:text-gray-800"
+        data-status-filter="refuse">Refusé</button>
+</div>
                 </div>
             </div>
         </div>
@@ -240,6 +263,373 @@
             </div>
         </div>
     </main>
+
+
+    {{-- @push('scripts')
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+
+                /* ══════════════════════════════════════════════════════
+                   FILTRES STATUT (côté client — instantané)
+                ══════════════════════════════════════════════════════ */
+                const filterBtns = document.querySelectorAll('[data-status-filter]');
+                const rows = document.querySelectorAll('tbody tr[data-status]');
+
+                filterBtns.forEach(btn => {
+                    btn.addEventListener('click', function() {
+
+                        // ── Style actif ──
+                        filterBtns.forEach(b => {
+                            b.classList.remove('text-white', 'bg-[#00bcd4]');
+                            b.classList.add('text-gray-600');
+                        });
+                        this.classList.remove('text-gray-600');
+                        this.classList.add('text-white', 'bg-[#00bcd4]');
+
+                        const filtre = this.dataset.statusFilter;
+
+                        // ── Filtrer les lignes ──
+                        let visible = 0;
+                        rows.forEach(row => {
+                            const statut = row.dataset.status;
+                            const show = filtre === 'all' || statut === filtre;
+                            row.style.display = show ? '' : 'none';
+                            if (show) visible++;
+                        });
+
+                        // ── Message vide si aucun résultat ──
+                        const tbody = document.querySelector('tbody');
+                        const emptyEl = document.getElementById('emptyFilterMsg');
+
+                        if (visible === 0) {
+                            if (!emptyEl) {
+                                const tr = document.createElement('tr');
+                                tr.id = 'emptyFilterMsg';
+                                tr.innerHTML = `
+                        <td colspan="6" class="px-6 py-10 text-center text-gray-400">
+                            <div class="flex flex-col items-center gap-2">
+                                <span class="material-symbols-outlined text-4xl text-gray-200">
+                                    search_off
+                                </span>
+                                <p class="text-sm">Aucune candidature avec ce statut</p>
+                            </div>
+                        </td>`;
+                                tbody.appendChild(tr);
+                            }
+                        } else {
+                            emptyEl?.remove();
+                        }
+
+                        // ── Mettre à jour le compteur affiché ──
+                        mettreAJourCompteur(visible, filtre);
+                    });
+                });
+
+                function mettreAJourCompteur(visible, filtre) {
+                    const total = rows.length;
+                    const compteur = document.querySelector('.px-6.py-4.border-t .text-sm.text-gray-500');
+                    if (!compteur) return;
+
+                    if (filtre === 'all') {
+                        // Laisser la pagination gérer
+                    } else {
+                        compteur.textContent = `${visible} candidature(s) avec le statut "${getLabelStatut(filtre)}"`;
+                    }
+                }
+
+                function getLabelStatut(statut) {
+                    const labels = {
+                        'nouveau': 'Nouveau',
+                        'en-cours': 'En cours',
+                        'accepte': 'Accepté',
+                        'refuse': 'Refusé',
+                    };
+                    return labels[statut] || statut;
+                }
+
+                /* ══════════════════════════════════════════════════════
+                   MISE À JOUR STATUT (Accepter / Refuser)
+                ══════════════════════════════════════════════════════ */
+                window.updateStatus = async function(id, statut) {
+                    const labels = {
+                        'accepte': 'accepter',
+                        'refuse': 'refuser',
+                        'en-cours': 'mettre en cours'
+                    };
+                    if (!confirm(`Voulez-vous ${labels[statut] || statut} cette candidature ?`)) return;
+
+                    try {
+                        const res = await fetch(`/entreprise/candidatures/${id}/statut`, {
+                            method: 'PATCH',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                                    .content,
+                                'Accept': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                statut
+                            }),
+                            credentials: 'same-origin',
+                        });
+
+                        const data = await res.json();
+
+                        if (data.success) {
+                            // ── Mettre à jour la ligne sans recharger ──
+                            const row = document.querySelector(`tr[data-status]`);
+                            mettreAJourLigne(id, statut);
+                            showToast('Statut mis à jour avec succès', 'bg-green-600');
+                        } else {
+                            showToast(data.message || 'Erreur', 'bg-red-600');
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        showToast('Erreur réseau', 'bg-red-600');
+                    }
+                };
+
+                function mettreAJourLigne(id, nouveauStatut) {
+                    // Trouver la ligne via le bouton cliqué
+                    const btn = document.querySelector(`button[onclick="updateStatus(${id}, '${nouveauStatut}')"]`);
+                    if (!btn) {
+                        location.reload();
+                        return;
+                    }
+
+                    const row = btn.closest('tr');
+                    if (!row) return;
+
+                    // Mettre à jour data-status
+                    row.dataset.status = nouveauStatut;
+
+                    // Mettre à jour le badge statut
+                    const badgeColors = {
+                        'nouveau': 'bg-yellow-100 text-yellow-800',
+                        'en-cours': 'bg-orange-100 text-orange-800',
+                        'accepte': 'bg-green-100 text-green-800',
+                        'refuse': 'bg-red-100 text-red-800',
+                    };
+                    const badgeLabels = {
+                        'nouveau': 'Nouveau',
+                        'en-cours': 'En cours',
+                        'accepte': 'Accepté',
+                        'refuse': 'Refusé',
+                    };
+
+                    const badge = row.querySelector('td:nth-child(4) span');
+                    if (badge) {
+                        badge.className = `${badgeColors[nouveauStatut]} text-xs font-medium px-3 py-1 rounded-full`;
+                        badge.textContent = badgeLabels[nouveauStatut];
+                    }
+
+                    // Mettre à jour les boutons d'action
+                    const actionsTd = row.querySelector('td:last-child div');
+                    if (actionsTd) {
+                        if (nouveauStatut === 'accepte' || nouveauStatut === 'refuse') {
+                            actionsTd.innerHTML = `
+                    <button onclick="viewDetails(${id})"
+                        class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        Détails
+                    </button>
+                    <span class="text-gray-400 text-sm ml-2">
+                        Candidature ${badgeLabels[nouveauStatut]}
+                    </span>`;
+                        }
+                    }
+                }
+
+                /* ══════════════════════════════════════════════════════
+                   MODAL DÉTAILS CANDIDATURE
+                ══════════════════════════════════════════════════════ */
+                window.viewDetails = async function(id) {
+                    try {
+                        const res = await fetch(`/entreprise/candidatures/${id}`, {
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                                    .content,
+                            },
+                            credentials: 'same-origin',
+                        });
+                        const data = await res.json();
+
+                        // Remplir le modal de détails (supposant qu'il existe dans le partial)
+                        const modal = document.getElementById('candidatureDetailsModal');
+                        if (modal) {
+                            // Remplir les champs du modal
+                            document.getElementById('detailNom')?.setText(data.candidat?.user?.name || '—');
+                            document.getElementById('detailOffre')?.setText(data.offre?.title || '—');
+                            modal.classList.remove('hidden');
+                            modal.classList.add('flex');
+                        }
+                    } catch (err) {
+                        console.error('Erreur chargement détails:', err);
+                    }
+                };
+
+                /* ══════════════════════════════════════════════════════
+                   TOAST
+                ══════════════════════════════════════════════════════ */
+                function showToast(message, bgClass = 'bg-green-600') {
+                    let toast = document.getElementById('candidatureToast');
+                    if (!toast) {
+                        toast = document.createElement('div');
+                        toast.id = 'candidatureToast';
+                        document.body.appendChild(toast);
+                    }
+                    toast.textContent = message;
+                    toast.className = `fixed top-5 right-5 ${bgClass} text-white px-4 py-3
+                           rounded-xl shadow-lg text-sm font-medium z-50 transition-all`;
+                    toast.classList.remove('hidden');
+                    setTimeout(() => toast.classList.add('hidden'), 3000);
+                }
+            });
+        </script>
+    @endpush --}}
+
+
+    <script id="filtres-candidatures">
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ── Filtres statut ────────────────────────────────────────
+    document.querySelectorAll('.filtre-cand').forEach(btn => {
+        btn.addEventListener('click', function () {
+
+            // Style actif
+            document.querySelectorAll('.filtre-cand').forEach(b => {
+                b.classList.remove('bg-[#00bcd4]', 'text-white');
+                b.classList.add('text-gray-600');
+            });
+            this.classList.remove('text-gray-600');
+            this.classList.add('bg-[#00bcd4]', 'text-white');
+
+            const filtre = this.dataset.statusFilter;
+            const rows   = document.querySelectorAll('tbody tr[data-status]');
+            let visible  = 0;
+
+            rows.forEach(row => {
+                const show = filtre === 'all' || row.dataset.status === filtre;
+                row.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+
+            // Message si aucun résultat
+            const tbody   = document.querySelector('tbody');
+            const emptyEl = document.getElementById('emptyFilterMsg');
+
+            if (visible === 0) {
+                if (!emptyEl) {
+                    const tr = document.createElement('tr');
+                    tr.id    = 'emptyFilterMsg';
+                    tr.innerHTML = `
+                        <td colspan="6" class="px-6 py-10 text-center text-gray-400">
+                            <div class="flex flex-col items-center gap-2">
+                                <span class="material-symbols-outlined text-4xl text-gray-200">
+                                    search_off
+                                </span>
+                                <p class="text-sm">Aucune candidature avec ce statut</p>
+                            </div>
+                        </td>`;
+                    tbody.appendChild(tr);
+                }
+            } else {
+                document.getElementById('emptyFilterMsg')?.remove();
+            }
+        });
+    });
+
+    // ── Accepter / Refuser ────────────────────────────────────
+    window.updateStatus = async function (id, statut) {
+        const labels = { accepte: 'accepter', refuse: 'refuser', 'en-cours': 'mettre en cours' };
+        if (!confirm(`Voulez-vous ${labels[statut]} cette candidature ?`)) return;
+
+        try {
+            const res  = await fetch(`/entreprise/candidatures/${id}/statut`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ statut }),
+                credentials: 'same-origin',
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                mettreAJourLigne(id, statut);
+                showToast('Statut mis à jour avec succès');
+            } else {
+                showToast(data.message || 'Erreur', 'bg-red-600');
+            }
+        } catch (err) {
+            console.error(err);
+            showToast('Erreur réseau', 'bg-red-600');
+        }
+    };
+
+    function mettreAJourLigne(id, nouveauStatut) {
+        // Trouver la ligne via n'importe quel bouton qui contient l'id
+        let row = null;
+        document.querySelectorAll('tbody tr[data-status]').forEach(tr => {
+            if (tr.innerHTML.includes(`updateStatus(${id},`)) row = tr;
+        });
+        if (!row) { location.reload(); return; }
+
+        const badgeColors = {
+            'nouveau'  : 'bg-yellow-100 text-yellow-800',
+            'en-cours' : 'bg-orange-100 text-orange-800',
+            'accepte'  : 'bg-green-100 text-green-800',
+            'refuse'   : 'bg-red-100 text-red-800',
+        };
+        const badgeLabels = {
+            'nouveau'  : 'Nouveau',
+            'en-cours' : 'En cours',
+            'accepte'  : 'Accepté',
+            'refuse'   : 'Refusé',
+        };
+
+        // Mise à jour data-status
+        row.dataset.status = nouveauStatut;
+
+        // Badge statut (4ème colonne)
+        const badge = row.querySelector('td:nth-child(4) span');
+        if (badge) {
+            badge.className = `${badgeColors[nouveauStatut]} text-xs font-medium px-3 py-1 rounded-full`;
+            badge.textContent = badgeLabels[nouveauStatut];
+        }
+
+        // Boutons action (dernière colonne)
+        const actionsTd = row.querySelector('td:last-child div');
+        if (actionsTd && (nouveauStatut === 'accepte' || nouveauStatut === 'refuse')) {
+            actionsTd.innerHTML = `
+                <button onclick="viewDetails(${id})"
+                    class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                    Détails
+                </button>
+                <span class="text-gray-400 text-sm ml-2">
+                    Candidature ${badgeLabels[nouveauStatut]}
+                </span>`;
+        }
+    }
+
+    // ── Toast ─────────────────────────────────────────────────
+    function showToast(message, bgClass = 'bg-green-600') {
+        let toast = document.getElementById('candToast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'candToast';
+            document.body.appendChild(toast);
+        }
+        toast.textContent = message;
+        toast.className   = `fixed top-5 right-5 ${bgClass} text-white px-4 py-3
+                             rounded-xl shadow-lg text-sm font-medium z-50`;
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+});
+</script>
 
     @include('entreprise.partials.candidature-details-modal')
 @endsection

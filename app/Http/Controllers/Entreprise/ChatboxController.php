@@ -47,7 +47,7 @@ class ChatboxController extends Controller
         $conversation->update(['entreprise_last_seen' => now()]);
 
         $messages = Message::where('conversation_id', $conversationId)
-            ->whereNull('typing_at') // exclure les messages typing
+            ->whereNull('typing_at')
             ->orderBy('created_at')
             ->get()
             ->map(fn($m) => $this->formatMessage($m));

@@ -83,7 +83,7 @@
         </div>
         <!-- Filtres et bar d'action -->
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
-            <div class="flex items-center justify-between">
+            {{-- <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-4">
                     <div class="flex bg-gray-100 rounded-lg p-1">
                         <button
@@ -97,12 +97,15 @@
                             data-filter="closed">Fermées</button>
                     </div>
                     <div class="relative">
-                        <button
-                            class="flex items-center px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors !rounded-button whitespace-nowrap">
+
+
+                        <button data-sort
+                            class="flex items-center px-4 py-2 border border-gray-300 rounded-lg
+                                text-gray-700 hover:bg-gray-50 transition-colors !rounded-button whitespace-nowrap">
                             <div class="w-4 h-4 flex items-center justify-center mr-2">
                                 <span class="material-symbols-outlined">filter_list</span>
                             </div>
-                            Trier par Date
+                            <span>Trier par Date ↓</span>
                             <div class="w-4 h-4 flex items-center justify-center ml-2">
                                 <span class="material-symbols-outlined">keyboard_arrow_down</span>
                             </div>
@@ -120,7 +123,49 @@
                         </select>
                     </div>
                 </div>
+            </div> --}}
+
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+
+                    {{-- Boutons filtre statut --}}
+                    <div class="flex bg-gray-100 rounded-lg p-1 gap-1">
+                        <button
+                            class="filtre-offre px-4 py-2 text-sm font-medium rounded-md transition-all
+                       bg-blue-600 text-white"
+                            data-filter="all">Toutes</button>
+                        <button
+                            class="filtre-offre px-4 py-2 text-sm font-medium rounded-md transition-all
+                       text-gray-600 hover:text-gray-800"
+                            data-filter="open">Ouvertes</button>
+                        <button
+                            class="filtre-offre px-4 py-2 text-sm font-medium rounded-md transition-all
+                       text-gray-600 hover:text-gray-800"
+                            data-filter="closed">Fermées</button>
+                    </div>
+
+                    {{-- Bouton tri date --}}
+                    <button id="sortDateBtn"
+                        class="flex items-center px-4 py-2 border border-gray-300 rounded-lg
+                   text-gray-700 hover:bg-gray-50 transition-colors text-sm">
+                        <span class="material-symbols-outlined text-base mr-1">filter_list</span>
+                        <span id="sortLabel">Trier par Date ↓</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <span class="text-sm text-gray-500" id="totalOffres">0 offres au total</span>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-500">Afficher :</span>
+                        <select class="border border-gray-300 rounded px-3 py-1 text-sm">
+                            <option>10 par page</option>
+                            <option>20 par page</option>
+                            <option>50 par page</option>
+                        </select>
+                    </div>
+                </div>
             </div>
+
         </div>
         <div class="bg-white rounded-lg shadow-sm border border-gray-200">
             <div class="overflow-x-auto">
@@ -472,10 +517,15 @@
         }
     </style>
 
-    {{-- Script JS --}}
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            /* ---------- Éléments ---------- */
+
+            /* ── Variables globales ──────────────────────────────── */
+            let allOffres = []; // toutes les offres chargées
+            let filtreActif = 'all'; // filtre statut : all / open / closed
+            let triActif = 'date_desc'; // tri par défaut
+
+            /* ── Éléments DOM ────────────────────────────────────── */
             const modal = document.getElementById('offerModal');
             const detailsModal = document.getElementById('detailsModal');
             const closeModal = document.getElementById('closeModal');
@@ -514,11 +564,131 @@
             let isEditMode = false;
             let editId = null;
 
-            /* ---------- Modal open/close ---------- */
+            /* ══════════════════════════════════════════════════════
+               FILTRES & TRI
+            ══════════════════════════════════════════════════════ */
+
+            // Boutons filtres statut
+            document.querySelectorAll('[data-filter]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Style actif
+                    document.querySelectorAll('[data-filter]').forEach(b => {
+                        b.classList.remove('text-white', 'bg-blue-600');
+                        b.classList.add('text-gray-600');
+                    });
+                    this.classList.add('text-white', 'bg-blue-600');
+                    this.classList.remove('text-gray-600');
+
+                    filtreActif = this.dataset.filter;
+                    afficherOffres();
+                });
+            });
+
+            // Bouton tri par date
+            document.querySelector('[data-sort]')?.addEventListener('click', function() {
+                triActif = triActif === 'date_desc' ? 'date_asc' : 'date_desc';
+                this.querySelector('span:first-child').textContent =
+                    triActif === 'date_desc' ? 'Trier par Date ↓' : 'Trier par Date ↑';
+                afficherOffres();
+            });
+
+            /* ── Fonction principale d'affichage avec filtre + tri ── */
+            function afficherOffres() {
+                let offres = [...allOffres];
+
+                // 1. Filtre statut
+                if (filtreActif === 'open') {
+                    offres = offres.filter(o => o.status === 'published');
+                } else if (filtreActif === 'closed') {
+                    offres = offres.filter(o => o.status !== 'published');
+                }
+
+                // 2. Tri par date
+                offres.sort((a, b) => {
+                    const dateA = new Date(a.created_at);
+                    const dateB = new Date(b.created_at);
+                    return triActif === 'date_desc' ? dateB - dateA : dateA - dateB;
+                });
+
+                // 3. Afficher
+                tbody.innerHTML = '';
+
+                if (offres.length === 0) {
+                    tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center py-10 text-gray-400">
+                        <div class="flex flex-col items-center gap-2">
+                            <span class="material-symbols-outlined text-4xl text-gray-200">search_off</span>
+                            <p class="text-sm">Aucune offre trouvée pour ce filtre</p>
+                        </div>
+                    </td>
+                </tr>`;
+                } else {
+                    offres.forEach(offre => tbody.appendChild(createTableRow(offre)));
+                    attachTableListeners();
+                }
+
+                // 4. Mettre à jour les compteurs
+                totalOffresSpan.textContent = `${offres.length} offre(s) affichée(s)`;
+                currentPageCount.textContent = offres.length;
+                totalCount.textContent = allOffres.length;
+            }
+
+            /* ══════════════════════════════════════════════════════
+               CHARGEMENT OFFRES
+            ══════════════════════════════════════════════════════ */
+            function loadOffres() {
+                tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="text-center py-10 text-gray-400">
+                    <span class="material-symbols-outlined animate-spin text-3xl text-blue-400">
+                        progress_activity
+                    </span>
+                </td>
+            </tr>`;
+
+                fetch("{{ route('offres.index') }}", {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                    .then(r => r.json())
+                    .then(offres => {
+                        allOffres = offres;
+
+                        // Stats dynamiques
+                        const activeOffers = offres.filter(o => o.status === 'published').length;
+                        const closedOffers = offres.length - activeOffers;
+                        const totalCandidatures = offres.reduce((s, o) => s + (o.candidatures_count || 0), 0);
+                        const moyenne = offres.length > 0 ?
+                            (totalCandidatures / offres.length).toFixed(1) : '0';
+
+                        const statsCards = document.querySelectorAll('.grid.grid-cols-4 > div');
+                        if (statsCards.length === 4) {
+                            statsCards[0].querySelector('.text-2xl').textContent = activeOffers;
+                            statsCards[1].querySelector('.text-2xl').textContent = closedOffers;
+                            statsCards[2].querySelector('.text-2xl').textContent = totalCandidatures;
+                            statsCards[3].querySelector('.text-2xl').textContent = moyenne;
+                        }
+
+                        afficherOffres();
+                    })
+                    .catch(() => {
+                        tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center py-6 text-red-400 text-sm">
+                        Erreur de chargement. Réessayez.
+                    </td>
+                </tr>`;
+                    });
+            }
+
+            /* ══════════════════════════════════════════════════════
+               MODAL OPEN/CLOSE
+            ══════════════════════════════════════════════════════ */
             function openModal(title = 'Publier une offre', hideProgress = false) {
                 modalTitle.textContent = title;
-                if (hideProgress) progressContainer.style.display = 'none';
-                else progressContainer.style.display = 'block';
+                progressContainer.style.display = hideProgress ? 'none' : 'block';
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
                 if (!isEditMode) updateUI();
@@ -537,18 +707,19 @@
                     setAsStage(false);
                     departementCustomField.classList.add('hidden');
                     skillsContainer.innerHTML = '';
-                    missionsContainer.innerHTML = createMissionRow().innerHTML; // Reset à 1 mission vide
+                    missionsContainer.innerHTML = createMissionRow().outerHTML;
                     progressContainer.style.display = 'block';
                     updateUI();
                 }
             }
+
             openBtn.addEventListener('click', () => openModal());
             closeModal.addEventListener('click', () => closeModalFn());
             modal.addEventListener('click', e => {
                 if (e.target === modal) closeModalFn();
             });
 
-            /* ---------- Détails Modal ---------- */
+            /* ── Détails Modal ── */
             function openDetailsModal() {
                 detailsModal.classList.remove('hidden');
                 detailsModal.classList.add('flex');
@@ -564,30 +735,17 @@
                 if (e.target === detailsModal) closeDetailsFn();
             });
 
-            /* ---------- Logique Département ---------- */
-            departementSelect.addEventListener('change', function() {
-                if (this.value === 'Autre') {
-                    departementCustomField.classList.remove('hidden');
-                    departementCustom.focus();
-                } else {
-                    departementCustomField.classList.add('hidden');
-                    departementCustom.value = '';
-                }
-            });
-
-            /* ---------- Progress & Steps ---------- */
+            /* ══════════════════════════════════════════════════════
+               PROGRESS & STEPS
+            ══════════════════════════════════════════════════════ */
             function updateProgress() {
-                const maxIndex = steps.length - 1;
-                const pct = (currentStep / maxIndex) * 100;
+                const pct = (currentStep / (steps.length - 1)) * 100;
                 progressFill.style.width = pct + '%';
                 stepIndicators.forEach((el, i) => {
-                    if (i <= currentStep) {
-                        el.classList.remove('bg-gray-200', 'text-gray-600');
-                        el.classList.add('bg-blue-600', 'text-white');
-                    } else {
-                        el.classList.remove('bg-blue-600', 'text-white');
-                        el.classList.add('bg-gray-200', 'text-gray-600');
-                    }
+                    el.classList.toggle('bg-blue-600', i <= currentStep);
+                    el.classList.toggle('text-white', i <= currentStep);
+                    el.classList.toggle('bg-gray-200', i > currentStep);
+                    el.classList.toggle('text-gray-600', i > currentStep);
                 });
             }
 
@@ -603,18 +761,15 @@
             function updateUI() {
                 showStep(currentStep);
             }
+
             nextBtn.addEventListener('click', function() {
-                if (currentStep === 0) {
-                    const title = document.getElementById('title').value.trim();
-                    if (!title) {
-                        alert('Veuillez saisir l\'intitulé du poste.');
-                        return;
-                    }
+                if (currentStep === 0 && !document.getElementById('title').value.trim()) {
+                    alert('Veuillez saisir l\'intitulé du poste.');
+                    return;
                 }
                 if (currentStep < steps.length - 1) {
                     currentStep++;
                     showStep(currentStep);
-                    modal.querySelector('div[role="dialog"]')?.scrollTo?.(0, 0);
                 }
             });
             prevBtn.addEventListener('click', function() {
@@ -626,13 +781,24 @@
             stepIndicators.forEach(ind => {
                 ind.style.cursor = 'pointer';
                 ind.addEventListener('click', function() {
-                    const idx = Number(this.dataset.step);
-                    currentStep = idx;
+                    currentStep = Number(this.dataset.step);
                     showStep(currentStep);
                 });
             });
 
-            /* ---------- Missions ---------- */
+            /* ══════════════════════════════════════════════════════
+               DÉPARTEMENT
+            ══════════════════════════════════════════════════════ */
+            departementSelect.addEventListener('change', function() {
+                const isAutre = this.value === 'Autre';
+                departementCustomField.classList.toggle('hidden', !isAutre);
+                if (isAutre) departementCustom.focus();
+                else departementCustom.value = '';
+            });
+
+            /* ══════════════════════════════════════════════════════
+               MISSIONS
+            ══════════════════════════════════════════════════════ */
             function createMissionRow(value = '') {
                 const wrapper = document.createElement('div');
                 wrapper.className = 'flex gap-2 items-start mission-row';
@@ -652,22 +818,27 @@
                 return wrapper;
             }
             addMissionBtn.addEventListener('click', function() {
-                missionsContainer.appendChild(createMissionRow(''));
-                const last = missionsContainer.querySelector('.mission-row:last-child input');
-                if (last) last.focus();
+                const row = createMissionRow();
+                missionsContainer.appendChild(row);
+                row.querySelector('input').focus();
             });
             missionsContainer.addEventListener('click', e => {
-                if (e.target.classList.contains('remove-mission')) {
+                if (e.target.classList.contains('remove-mission'))
                     e.target.closest('.mission-row').remove();
-                }
             });
 
-            /* ---------- Skills ---------- */
+            /* ══════════════════════════════════════════════════════
+               SKILLS
+            ══════════════════════════════════════════════════════ */
             function createSkillTag(skillText, removable = true) {
                 const tag = document.createElement('span');
                 tag.className = 'tag';
                 const spanText = document.createElement('span');
                 spanText.textContent = skillText;
+                const hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = 'skills[]';
+                hidden.value = skillText;
                 if (removable) {
                     const remove = document.createElement('span');
                     remove.className = 'remove-tag ml-2';
@@ -675,10 +846,6 @@
                     remove.addEventListener('click', () => tag.remove());
                     tag.appendChild(remove);
                 }
-                const hidden = document.createElement('input');
-                hidden.type = 'hidden';
-                hidden.name = 'skills[]';
-                hidden.value = skillText;
                 tag.appendChild(spanText);
                 tag.appendChild(hidden);
                 return tag;
@@ -686,63 +853,43 @@
             addSkillBtn.addEventListener('click', function() {
                 const v = skillInput.value.trim();
                 if (!v) return;
-                const existing = Array.from(skillsContainer.querySelectorAll('input[name="skills[]"]'))
+                const exists = Array.from(skillsContainer.querySelectorAll('input[name="skills[]"]'))
                     .some(i => i.value.toLowerCase() === v.toLowerCase());
-                if (existing) {
-                    skillInput.value = '';
-                    return;
-                }
-                const tag = createSkillTag(v);
-                skillsContainer.appendChild(tag);
+                if (!exists) skillsContainer.appendChild(createSkillTag(v));
                 skillInput.value = '';
                 skillInput.focus();
             });
-            skillInput.addEventListener('keydown', function(e) {
+            skillInput.addEventListener('keydown', e => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     addSkillBtn.click();
                 }
             });
 
-            /* ---------- Toggle Offre/Stage ---------- */
+            /* ══════════════════════════════════════════════════════
+               TOGGLE OFFRE / STAGE
+            ══════════════════════════════════════════════════════ */
             function setAsStage(isStage) {
-                if (isStage) {
-                    tabStage.classList.add('bg-blue-600', 'text-white');
-                    tabStage.classList.remove('text-gray-600');
-                    tabOffre.classList.remove('bg-blue-600', 'text-white');
-                    tabOffre.classList.add('text-gray-600');
-                    durationField.classList.remove('hidden');
-                    contractRadios.forEach(r => {
-                        if (r.value === 'Stage') r.checked = true;
-                    });
-                } else {
-                    tabOffre.classList.add('bg-blue-600', 'text-white');
-                    tabOffre.classList.remove('text-gray-600');
-                    tabStage.classList.remove('bg-blue-600', 'text-white');
-                    tabStage.classList.add('text-gray-600');
-                    durationField.classList.add('hidden');
-                    contractRadios.forEach(r => {
-                        if (r.value === 'CDI') r.checked = true;
-                    });
-                }
+                tabStage.classList.toggle('bg-blue-600', isStage);
+                tabStage.classList.toggle('text-white', isStage);
+                tabStage.classList.toggle('text-gray-600', !isStage);
+                tabOffre.classList.toggle('bg-blue-600', !isStage);
+                tabOffre.classList.toggle('text-white', !isStage);
+                tabOffre.classList.toggle('text-gray-600', isStage);
+                durationField.classList.toggle('hidden', !isStage);
+                contractRadios.forEach(r => {
+                    r.checked = isStage ? r.value === 'Stage' : r.value === 'CDI';
+                });
             }
             tabOffre.addEventListener('click', () => setAsStage(false));
             tabStage.addEventListener('click', () => setAsStage(true));
-            contractRadios.forEach(r => {
-                r.addEventListener('change', function() {
-                    if (this.value === 'Stage') {
-                        durationField.classList.remove('hidden');
-                        tabStage.classList.add('bg-blue-600', 'text-white');
-                        tabOffre.classList.remove('bg-blue-600', 'text-white');
-                    } else {
-                        durationField.classList.add('hidden');
-                        tabOffre.classList.add('bg-blue-600', 'text-white');
-                        tabStage.classList.remove('bg-blue-600', 'text-white');
-                    }
-                });
-            });
+            contractRadios.forEach(r => r.addEventListener('change', function() {
+                setAsStage(this.value === 'Stage');
+            }));
 
-            /* ---------- Summary ---------- */
+            /* ══════════════════════════════════════════════════════
+               SUMMARY (étape 3)
+            ══════════════════════════════════════════════════════ */
             function populateSummary() {
                 const title = document.getElementById('title')?.value.trim() || '';
                 const contract = Array.from(contractRadios).find(r => r.checked)?.value || '';
@@ -752,16 +899,17 @@
                 const departement = departementCustom.value.trim() || departementSelect.value || '';
                 const ville = form.querySelector('select[name="ville"]')?.value || '';
                 const desc = document.getElementById('description')?.value.trim() || '';
-                const missions = Array.from(document.querySelectorAll('input[name="missions[]"]')).map(i => i.value)
-                    .filter(Boolean);
-                const skills = Array.from(document.querySelectorAll('input[name="skills[]"]')).map(i => i.value)
-                    .filter(Boolean);
+                const missions = Array.from(document.querySelectorAll('input[name="missions[]"]'))
+                    .map(i => i.value).filter(Boolean);
+                const skills = Array.from(document.querySelectorAll('input[name="skills[]"]'))
+                    .map(i => i.value).filter(Boolean);
+
                 let html = `<div class="mb-2"><strong>Titre :</strong> ${escapeHtml(title)}</div>`;
                 html += `<div class="mb-2"><strong>Type :</strong> ${escapeHtml(contract)}</div>`;
                 if (departement) html +=
                     `<div class="mb-2"><strong>Département :</strong> ${escapeHtml(departement)}</div>`;
                 if (ville) html += `<div class="mb-2"><strong>Ville :</strong> ${escapeHtml(ville)}</div>`;
-                if (durationField.classList.contains('hidden') === false) {
+                if (!durationField.classList.contains('hidden')) {
                     const dur = form.querySelector('input[name="duration"]').value || '';
                     html += `<div class="mb-2"><strong>Durée (stage) :</strong> ${escapeHtml(dur)}</div>`;
                 }
@@ -769,158 +917,97 @@
                 if (salary) html += `<div class="mb-2"><strong>Rémunération :</strong> ${escapeHtml(salary)}</div>`;
                 if (education) html += `<div class="mb-2"><strong>Niveau :</strong> ${escapeHtml(education)}</div>`;
                 if (desc) html +=
-                    `<div class="mb-2"><strong>Description :</strong><div class="mt-1 text-gray-700">${escapeHtml(desc)}</div></div>`;
+                    `<div class="mb-2"><strong>Description :</strong><div class="mt-1">${escapeHtml(desc)}</div></div>`;
                 if (missions.length) {
-                    html += `<div class="mb-2"><strong>Missions :</strong><ul class="list-disc ml-6">` + missions
-                        .map(m => `<li>${escapeHtml(m)}</li>`).join('') + `</ul></div>`;
+                    html += `<div class="mb-2"><strong>Missions :</strong><ul class="list-disc ml-6">` +
+                        missions.map(m => `<li>${escapeHtml(m)}</li>`).join('') + `</ul></div>`;
                 }
                 if (skills.length) {
-                    html +=
-                        `<div><strong>Compétences :</strong> ${skills.map(s => `<span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded mr-1">${escapeHtml(s)}</span>`).join('')}</div>`;
+                    html += `<div><strong>Compétences :</strong> ` +
+                        skills.map(s =>
+                            `<span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded mr-1">${escapeHtml(s)}</span>`
+                        ).join('') +
+                        `</div>`;
                 }
                 summaryBox.innerHTML = html;
             }
 
-            function escapeHtml(text) {
-                var map = {
-                    '&': '&amp;',
-                    '<': '&lt;',
-                    '>': '&gt;',
-                    '"': '&quot;',
-                    "'": '&#039;'
-                };
-                return text.replace(/[&<>"']/g, function(m) {
-                    return map[m];
-                });
-            }
-
-            /* ---------- Chargement dynamique des offres ---------- */
-            function loadOffres() {
-                fetch("{{ route('offres.index') }}", {
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    })
-                    .then(response => response.json())
-                    .then(offres => {
-                        tbody.innerHTML = '';
-                        offres.forEach(offre => {
-                            const row = createTableRow(offre);
-                            tbody.appendChild(row);
-                        });
-                        totalOffresSpan.textContent = `${offres.length} offres au total`;
-                        currentPageCount.textContent = offres.length;
-                        totalCount.textContent = offres.length;
-
-                        // ← Ajoute ici le calcul des stats dynamiques
-                        const activeOffers = offres.filter(offre => offre.status === 'published').length;
-                        const closedOffers = offres.length - activeOffers;
-                        const totalCandidatures = offres.reduce((sum, offre) => sum + (offre
-                            .candidatures_count || 0), 0);
-                        const moyenne = offres.length > 0 ? (totalCandidatures / offres.length).toFixed(1) :
-                        '0';
-
-                        const statsCards = document.querySelectorAll('.grid.grid-cols-4 > div');
-                        if (statsCards.length === 4) {
-                            statsCards[0].querySelector('.text-2xl.font-bold.text-gray-800').textContent =
-                                activeOffers;
-                            statsCards[1].querySelector('.text-2xl.font-bold.text-gray-800').textContent =
-                                closedOffers;
-                            statsCards[2].querySelector('.text-2xl.font-bold.text-gray-800').textContent =
-                                totalCandidatures;
-                            statsCards[3].querySelector('.text-2xl.font-bold.text-gray-800').textContent =
-                                moyenne;
-                        }
-
-                        attachTableListeners();
-                    })
-                    .catch(error => {
-                        console.error('Erreur chargement offres:', error);
-                        tbody.innerHTML =
-                            '<tr><td colspan="6" class="text-center py-4 text-gray-500">Erreur de chargement</td></tr>';
-                    });
-            }
-
-            /* ---------- Créer une ligne de tableau ---------- */
+            /* ══════════════════════════════════════════════════════
+               TABLE ROW
+            ══════════════════════════════════════════════════════ */
             function createTableRow(offre) {
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-gray-50';
-                tr.dataset.offreId = offre.id; // Pour cibler la ligne si besoin
-                const statutClass = offre.status === 'published' ? 'bg-green-100 text-green-800' :
-                    'bg-gray-100 text-gray-800';
+                tr.dataset.offreId = offre.id;
+
+                const statutClass = offre.status === 'published' ?
+                    'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800';
                 const statutText = offre.status === 'published' ? 'Ouverte' : 'Fermée';
                 const datePub = new Date(offre.created_at).toLocaleDateString('fr-FR', {
                     day: 'numeric',
                     month: 'long',
                     year: 'numeric'
                 });
-                const sousTitre = `${offre.contract_type} • ${offre.ville || 'Non spécifiée'}`;
-                const departement = offre.departement || 'Non spécifié';
 
                 tr.innerHTML = `
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="font-medium text-gray-900">${escapeHtml(offre.title)}</div>
-                        <div class="text-sm text-gray-500">${sousTitre}</div>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${departement}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${datePub}</td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <span class="${statutClass} text-xs font-medium px-3 py-1 rounded-full">${statutText}</span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="flex items-center">
-                            <span class="text-sm font-medium text-gray-700">${offre.candidatures_count || 0}</span>
-                            <div class="w-4 h-4 flex items-center justify-center ml-2">
-                                <x-ri-user-line  class="text-gray-400 text-xs"/>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="flex items-center space-x-2">
-                            <button class="details-btn text-blue-600 hover:text-blue-800 text-sm font-medium !rounded-button whitespace-nowrap" data-id="${offre.id}">Détails</button>
-                            <button class="edit-btn text-gray-600 hover:text-gray-800 text-sm font-medium !rounded-button whitespace-nowrap" data-id="${offre.id}">Modifier</button>
-                            <button class="delete-btn text-red-600 hover:text-red-800 text-sm font-medium !rounded-button whitespace-nowrap" data-id="${offre.id}">Supprimer</button>
-                        </div>
-                    </td>
-                `;
+            <td class="px-6 py-4 whitespace-nowrap">
+                <div class="font-medium text-gray-900">${escapeHtml(offre.title)}</div>
+                <div class="text-sm text-gray-500">${escapeHtml(offre.contract_type)} • ${escapeHtml(offre.ville || 'Non spécifiée')}</div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                ${escapeHtml(offre.departement || 'Non spécifié')}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${datePub}</td>
+            <td class="px-6 py-4 whitespace-nowrap">
+                <span class="${statutClass} text-xs font-medium px-3 py-1 rounded-full">${statutText}</span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+                <span class="text-sm font-medium text-gray-700">${offre.candidatures_count || 0}</span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center space-x-2">
+                    <button class="details-btn text-blue-600 hover:text-blue-800 text-sm font-medium" data-id="${offre.id}">Détails</button>
+                    <button class="edit-btn text-gray-600 hover:text-gray-800 text-sm font-medium" data-id="${offre.id}">Modifier</button>
+                    <button class="delete-btn text-red-600 hover:text-red-800 text-sm font-medium" data-id="${offre.id}">Supprimer</button>
+                </div>
+            </td>
+        `;
                 return tr;
             }
 
-            /* ---------- NOUVEAU: Attacher listeners aux boutons du tableau ---------- */
+            /* ══════════════════════════════════════════════════════
+               LISTENERS BOUTONS TABLE
+            ══════════════════════════════════════════════════════ */
             function attachTableListeners() {
-                // Détails
                 document.querySelectorAll('.details-btn').forEach(btn => {
                     btn.addEventListener('click', function() {
-                        const id = this.dataset.id;
-                        loadOffreForDetails(id);
+                        loadOffreForDetails(this.dataset.id);
                     });
                 });
-                // Modifier
                 document.querySelectorAll('.edit-btn').forEach(btn => {
                     btn.addEventListener('click', function() {
-                        const id = this.dataset.id;
-                        loadOffreForEdit(id);
+                        loadOffreForEdit(this.dataset.id);
                     });
                 });
-                // Supprimer
                 document.querySelectorAll('.delete-btn').forEach(btn => {
                     btn.addEventListener('click', function() {
                         const id = this.dataset.id;
-                        if (confirm('Êtes-vous sûr de vouloir supprimer cette offre ?')) {
+                        if (confirm('Êtes-vous sûr de vouloir supprimer cette offre ?'))
                             deleteOffre(id);
-                        }
                     });
                 });
             }
 
-            /* ---------- NOUVEAU: Charger pour Détails ---------- */
+            /* ══════════════════════════════════════════════════════
+               DÉTAILS
+            ══════════════════════════════════════════════════════ */
             function loadOffreForDetails(id) {
                 fetch(`{{ url('offres') }}/${id}`, {
                         headers: {
                             'X-Requested-With': 'XMLHttpRequest'
                         }
                     })
-                    .then(response => response.json())
+                    .then(r => r.json())
                     .then(offre => {
                         let html = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">`;
                         html += `<div><strong>Titre :</strong> ${escapeHtml(offre.title)}</div>`;
@@ -940,96 +1027,86 @@
                         html += `</div>`;
                         html +=
                             `<div class="mt-4"><strong>Description :</strong><p class="mt-1">${escapeHtml(offre.description)}</p></div>`;
-                        if (offre.missions && offre.missions.length) {
-                            html += `<div class="mt-4"><strong>Missions :</strong><ul class="list-disc ml-6">`;
-                            offre.missions.forEach(m => html += `<li>${escapeHtml(m)}</li>`);
-                            html += `</ul></div>`;
+                        if (offre.missions?.length) {
+                            html += `<div class="mt-4"><strong>Missions :</strong><ul class="list-disc ml-6">` +
+                                offre.missions.map(m => `<li>${escapeHtml(m)}</li>`).join('') + `</ul></div>`;
                         }
-                        if (offre.skills && offre.skills.length) {
+                        if (offre.skills?.length) {
                             html +=
-                                `<div class="mt-4"><strong>Compétences :</strong><div class="flex flex-wrap gap-2 mt-1">`;
-                            offre.skills.forEach(s => html +=
-                                `<span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded">${escapeHtml(s)}</span>`
-                            );
-                            html += `</div></div>`;
+                                `<div class="mt-4"><strong>Compétences :</strong><div class="flex flex-wrap gap-2 mt-1">` +
+                                offre.skills.map(s =>
+                                    `<span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded">${escapeHtml(s)}</span>`
+                                ).join('') +
+                                `</div></div>`;
                         }
                         detailsContent.innerHTML = html;
                         openDetailsModal();
                     })
-                    .catch(error => {
-                        console.error('Erreur chargement détails:', error);
-                        alert('Erreur lors du chargement des détails');
-                    });
+                    .catch(() => alert('Erreur lors du chargement des détails'));
             }
 
-            /* ---------- NOUVEAU: Charger pour Édition ---------- */
+            /* ══════════════════════════════════════════════════════
+               ÉDITION
+            ══════════════════════════════════════════════════════ */
             function loadOffreForEdit(id) {
                 fetch(`{{ url('offres') }}/${id}`, {
                         headers: {
                             'X-Requested-With': 'XMLHttpRequest'
                         }
                     })
-                    .then(response => response.json())
+                    .then(r => r.json())
                     .then(offre => {
-                        // Pré-remplir champs
                         document.getElementById('title').value = offre.title;
-                        document.querySelector(`input[name="contract_type"][value="${offre.contract_type}"]`)
-                            .checked = true;
+                        const radioEl = document.querySelector(
+                            `input[name="contract_type"][value="${offre.contract_type}"]`);
+                        if (radioEl) radioEl.checked = true;
                         if (offre.start_date) form.querySelector('input[name="start_date"]').value = offre
                             .start_date;
                         if (offre.salary) form.querySelector('input[name="salary"]').value = offre.salary;
                         form.querySelector('select[name="education_level"]').value = offre.education_level ||
                             '';
-                        const departement = offre.departement;
-                        if (departement === 'Autre' || !['Informatique', 'Marketing', 'Finance',
-                                'Ressources Humaines', 'Design', 'Stratégie', 'Ventes'
-                            ].includes(departement)) {
+
+                        const knownDepts = ['Informatique', 'Marketing', 'Finance', 'Ressources Humaines',
+                            'Design', 'Stratégie', 'Ventes'
+                        ];
+                        if (offre.departement && !knownDepts.includes(offre.departement)) {
                             departementSelect.value = 'Autre';
-                            departementCustom.value = departement;
+                            departementCustom.value = offre.departement;
                             departementCustomField.classList.remove('hidden');
                         } else {
-                            departementSelect.value = departement;
+                            departementSelect.value = offre.departement || '';
                         }
+
                         form.querySelector('select[name="ville"]').value = offre.ville || '';
                         if (offre.duration) {
                             form.querySelector('input[name="duration"]').value = offre.duration;
-                            setAsStage(true); // Si stage
+                            setAsStage(true);
                         }
                         document.getElementById('description').value = offre.description || '';
 
-                        // Missions
                         missionsContainer.innerHTML = '';
-                        if (offre.missions && offre.missions.length) {
-                            offre.missions.forEach(m => missionsContainer.appendChild(createMissionRow(m)));
-                        } else {
-                            missionsContainer.appendChild(createMissionRow());
-                        }
+                        (offre.missions?.length ? offre.missions : ['']).forEach(m => {
+                            missionsContainer.appendChild(createMissionRow(m));
+                        });
 
-                        // Skills
                         skillsContainer.innerHTML = '';
-                        if (offre.skills && offre.skills.length) {
-                            offre.skills.forEach(s => skillsContainer.appendChild(createSkillTag(s,
-                                true))); // Removable en édition
-                        }
+                        offre.skills?.forEach(s => skillsContainer.appendChild(createSkillTag(s, true)));
 
-                        // Set mode édition
                         isEditMode = true;
                         editId = id;
                         methodInput.value = 'PUT';
                         offerIdInput.value = id;
 
-                        // Ouvrir modal
-                        openModal('Modifier l\'offre', true); // Pas de progress en édition
+                        openModal('Modifier l\'offre', true);
                         currentStep = 0;
                         showStep(0);
                     })
-                    .catch(error => {
-                        console.error('Erreur chargement édition:', error);
-                        alert('Erreur lors du chargement pour édition');
-                    });
+                    .catch(() => alert('Erreur lors du chargement pour édition'));
             }
 
-            /* ---------- NOUVEAU: Supprimer Offre ---------- */
+            /* ══════════════════════════════════════════════════════
+               SUPPRESSION
+            ══════════════════════════════════════════════════════ */
             function deleteOffre(id) {
                 fetch(`{{ url('offres') }}/${id}`, {
                         method: 'DELETE',
@@ -1038,22 +1115,23 @@
                             'Accept': 'application/json'
                         }
                     })
-                    .then(response => response.json())
+                    .then(r => r.json())
                     .then(result => {
                         if (result.success) {
                             showToast(result.message, 'bg-green-600');
-                            loadOffres();
+                            // Supprimer de allOffres et réafficher
+                            allOffres = allOffres.filter(o => o.id != id);
+                            afficherOffres();
                         } else {
                             alert('Erreur lors de la suppression');
                         }
                     })
-                    .catch(error => {
-                        console.error('Erreur suppression:', error);
-                        alert('Une erreur est survenue');
-                    });
+                    .catch(() => alert('Une erreur est survenue'));
             }
 
-            /* ---------- Soumission AJAX (gère create/update) ---------- */
+            /* ══════════════════════════════════════════════════════
+               SOUMISSION FORMULAIRE
+            ══════════════════════════════════════════════════════ */
             form.addEventListener('submit', async function(e) {
                 e.preventDefault();
                 const title = document.getElementById('title').value.trim();
@@ -1068,17 +1146,16 @@
                 const url = isEditMode ? `{{ url('offres') }}/${editId}` :
                     "{{ route('offres.store') }}";
                 const method = isEditMode ? 'PUT' : 'POST';
-                const formData = new FormData(form);
 
                 try {
                     const response = await fetch(url, {
-                        method: method,
+                        method,
                         headers: {
-                            "X-CSRF-TOKEN": document.querySelector('input[name="_token"]')
+                            'X-CSRF-TOKEN': document.querySelector('input[name="_token"]')
                                 .value,
-                            "Accept": "application/json"
+                            'Accept': 'application/json'
                         },
-                        body: formData
+                        body: new FormData(form)
                     });
                     const result = await response.json();
                     if (result.success) {
@@ -1086,26 +1163,79 @@
                         closeModalFn();
                         loadOffres();
                     } else {
-                        alert("Erreur: " + (result.message || 'Vérifiez les données'));
+                        alert('Erreur: ' + (result.message || 'Vérifiez les données'));
                     }
                 } catch (error) {
                     console.error(error);
-                    alert("Une erreur est survenue");
+                    alert('Une erreur est survenue');
                 }
             });
 
-            /* ---------- Toast utilitaire ---------- */
+            /* ══════════════════════════════════════════════════════
+               HELPERS
+            ══════════════════════════════════════════════════════ */
             function showToast(message, bgClass = 'bg-green-600') {
-                const toast = document.getElementById("toast");
+                const toast = document.getElementById('toast');
                 toast.textContent = message;
                 toast.className = `fixed top-5 right-5 ${bgClass} text-white px-4 py-2 rounded shadow`;
-                toast.classList.remove("hidden");
-                setTimeout(() => toast.classList.add("hidden"), 3000);
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 3000);
             }
 
-            /* ---------- Initialisation ---------- */
+            function escapeHtml(text) {
+                if (!text) return '';
+                return String(text).replace(/[&<>"']/g, m => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                } [m]));
+            }
+
+            /* ══════════════════════════════════════════════════════
+               INIT
+            ══════════════════════════════════════════════════════ */
             updateUI();
             loadOffres();
+
+
+
+        });
+    </script>
+
+    <script id="filtres-offres">
+        // ── Filtres offres ────────────────────────────────────────────
+        let triActif = 'date_desc';
+
+        // Boutons filtre statut
+        document.querySelectorAll('.filtre-offre').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Style actif — border-radius préservé via rounded-md fixe
+                document.querySelectorAll('.filtre-offre').forEach(b => {
+                    b.classList.remove('bg-blue-600', 'text-white');
+                    b.classList.add('text-gray-600');
+                });
+                this.classList.remove('text-gray-600');
+                this.classList.add('bg-blue-600', 'text-white');
+
+                filtreActif = this.dataset.filter;
+                afficherOffres();
+            });
+        });
+
+        // Bouton tri date
+        document.getElementById('sortDateBtn')?.addEventListener('click', function() {
+            triActif = triActif === 'date_desc' ? 'date_asc' : 'date_desc';
+            document.getElementById('sortLabel').textContent =
+                triActif === 'date_desc' ? 'Trier par Date ↓' : 'Trier par Date ↑';
+
+            // Style actif sur le bouton tri
+            this.classList.toggle('bg-blue-50', true);
+            this.classList.toggle('border-blue-300', true);
+            this.classList.toggle('text-blue-600', true);
+
+            afficherOffres();
         });
     </script>
 @endsection
