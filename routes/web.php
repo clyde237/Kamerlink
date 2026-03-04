@@ -163,7 +163,20 @@ Route::prefix('entreprise')->name('entreprise.')->group(function () {
     Route::post('/chatbox/{id}/send', [EntrepriseChatbox::class, 'send'])->name('chatbox.send');
     Route::post('/chatbox/{id}/typing', [EntrepriseChatbox::class, 'typing'])->name('chatbox.typing');
     Route::get('/chatbox/list', [EntrepriseChatbox::class, 'list'])->name('chatbox.list');
-    Route::get('/notifications',    [EntrepriseNotifications::class, 'index'])->name('notifications');
+    Route::get('/notifications', [EntrepriseNotifications::class, 'index'])
+        ->name('notifications');
+
+    Route::post('/notifications/read',          [EntrepriseNotifications::class, 'markRead'])
+        ->name('notifications.read');
+
+    Route::post('/notifications/unread',        [EntrepriseNotifications::class, 'markUnread'])
+        ->name('notifications.unread');
+
+    Route::post('/notifications/mark-all-read', [EntrepriseNotifications::class, 'markAllRead'])
+        ->name('notifications.markAllRead');
+
+    Route::delete('/notifications/{id}',        [EntrepriseNotifications::class, 'destroy'])
+        ->name('notifications.destroy');
     Route::get('/profil',    [EntrepriseProfil::class, 'index'])->name('profil');
 });
 

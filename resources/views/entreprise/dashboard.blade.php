@@ -557,20 +557,6 @@
                         @endforelse
                     </div>
                 </div>
-
-                {{-- Bannière Pro --}}
-                <div
-                    class="bg-gradient-to-br from-blue-600 to-blue-500 p-6 rounded-2xl
-                            text-white shadow-lg relative overflow-hidden">
-                    <div class="absolute -bottom-4 -right-4 w-24 h-24 bg-white/10 rounded-full blur-xl"></div>
-                    <h2 class="text-sm font-bold mb-2">Passez à la vitesse supérieure !</h2>
-                    <p class="text-[10px] text-blue-100 mb-4 leading-relaxed">
-                        Boostez vos annonces pour atteindre 5x plus de candidats qualifiés.
-                    </p>
-                    <button class="w-full py-2.5 bg-white text-blue-600 text-[11px] font-bold rounded-lg shadow-sm">
-                        Découvrir les offres Pro
-                    </button>
-                </div>
             </div>
         </div>
     </main>
@@ -582,12 +568,11 @@
         function formaterDate(dateStr) {
             const date = new Date(dateStr);
             return date.toLocaleDateString('fr-FR', {
-            day:   '2-digit',
-            month: 'short',
-            year:  'numeric'
-        });
-    // Résultat : "05 mars 2026"
-}
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
 
         // ── Ouvrir / fermer modal ──────────────────────────────
         function ouvrirModalRappel() {
@@ -668,12 +653,12 @@
         function ajouterRappelDansListe(rappel) {
             const list = document.getElementById('rappelList');
 
-            const dateHtml = rappel.date_rappel
-                ? `<p class="text-[9px] text-blue-500 mt-0.5 flex items-center gap-1">
+            const dateHtml = rappel.date_rappel ?
+                `<p class="text-[9px] text-blue-500 mt-0.5 flex items-center gap-1">
                         <i class="fa-solid fa-calendar text-[8px]"></i>
                         ${formaterDate(rappel.date_rappel)}
-                    </p>`
-                : '';
+                    </p>` :
+                '';
 
             const descHtml = rappel.description ?
                 `<p class="text-[9px] text-gray-400 mt-0.5">${rappel.description}</p>` :
@@ -683,18 +668,18 @@
             div.className = 'rappel-item p-3 border rounded-xl flex items-start gap-3 border-gray-100';
             div.dataset.id = rappel.id;
             div.innerHTML = `
-        <input type="checkbox" class="mt-1 accent-blue-600 cursor-pointer rappel-checkbox"
-               data-id="${rappel.id}">
-        <div class="flex-1 min-w-0">
-            <p class="text-[11px] font-bold text-gray-800 truncate">${rappel.titre}</p>
-            ${descHtml}
-            ${dateHtml}
-        </div>
-        <button onclick="supprimerRappel(${rappel.id})"
-                class="text-gray-300 hover:text-red-400 transition flex-shrink-0">
-            <i class="fa-solid fa-xmark text-xs"></i>
-        </button>
-    `;
+                <input type="checkbox" class="mt-1 accent-blue-600 cursor-pointer rappel-checkbox"
+                    data-id="${rappel.id}">
+                <div class="flex-1 min-w-0">
+                    <p class="text-[11px] font-bold text-gray-800 truncate">${rappel.titre}</p>
+                    ${descHtml}
+                    ${dateHtml}
+                </div>
+                <button onclick="supprimerRappel(${rappel.id})"
+                    class="text-gray-300 hover:text-red-400 transition flex-shrink-0">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            `;
 
             // Ajouter avant le bouton "+ Rappel"
             const btnRappel = list.nextElementSibling;
