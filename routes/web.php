@@ -45,6 +45,15 @@ use Illuminate\Support\Facades\Notification;
 
 
 
+// Route::get('/test-mail', function () {
+//     \Illuminate\Support\Facades\Mail::raw('Bonjour, ceci est un test de KamerLink !', function ($message) {
+//         $message->to('tsafackcephora13@icloud.com')
+//             ->subject('Test KamerLink');
+//     });
+//     return 'Email envoyé, vérifie ta boite Gmail !';
+// });
+
+
 
 
 Route::get('/test-otp-mail', function () {

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use App\Notifications\ProfilCandidatCompleteNotification;
 
 class ProfilController extends Controller
 {
@@ -161,6 +162,24 @@ class ProfilController extends Controller
 
             $candidat->save();
         });
+
+        $estComplet = !empty($candidat->bio)
+            && !empty($candidat->photo)
+            && !empty($candidat->cv_path)
+            && !empty($candidat->ville);
+
+        if ($estComplet) {
+            // Notifier toutes les entreprises qui ont une conversation ouverte avec ce candidat
+            $entreprisesEnContact = \App\Models\Conversation::where('candidat_id', $candidat->id)
+                ->with('entreprise.user')
+                ->get()
+                ->pluck('entreprise.user')
+                ->filter();
+
+            foreach ($entreprisesEnContact as $entrepriseUser) {
+                $entrepriseUser->notify(new ProfilCandidatCompleteNotification($candidat));
+            }
+        }
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
