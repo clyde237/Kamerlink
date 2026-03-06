@@ -35,7 +35,8 @@ use App\Http\Controllers\Candidat\ProfilController;
 
 use App\Http\Controllers\Candidat\CvController;
 
-
+use App\Http\Controllers\OffresAccueilController;
+use App\Http\Controllers\ContactController;
 
 
 
@@ -102,17 +103,22 @@ Route::get('/', function () {
     return view('home');
 })->name('home');
 
-Route::get('/offres-accueil', function () {
-    return view('offres-accueil');
-})->name('offres-accueil');
+// Route::get('/offres-accueil', function () {
+//     return view('offres-accueil');
+// })->name('offres-accueil');
+
+Route::get('/offres-accueil', [OffresAccueilController::class, 'index'])->name('offres-accueil');
 
 Route::get('/a-propos', function () {
     return view('a-propos');
 })->name('a-propos');
 
-Route::get('/contact', function () {
-    return view('contact');
-})->name('contact');
+// Route::get('/contact', function () {
+//     return view('contact');
+// })->name('contact');
+
+Route::get('/contact',  [ContactController::class, 'index'])->name('contact');
+Route::post('/contact', [ContactController::class, 'send'])->name('contact.send');
 
 
 
@@ -205,52 +211,6 @@ Route::middleware('guest')->group(function () {
 });
 
 
-// Route::prefix('entreprise')->name('entreprise.')->group(function () {
-//     Route::get('/dashboard', [EntrepriseDashboard::class, 'index'])->name('dashboard');
-//     Route::get('/rappels', [RappelController::class, 'index'])->name('rappels.index');
-//     Route::post('/rappels', [RappelController::class, 'store'])->name('rappels.store');
-//     Route::patch('/rappels/{id}/toggle', [RappelController::class, 'toggle'])->name('rappels.toggle');
-//     Route::delete('/rappels/{id}', [RappelController::class, 'destroy'])->name('rappels.destroy');
-//     Route::post('/notifications/mark-all-read', [EntrepriseNotifications::class, 'markAllRead'])
-//         ->name('notifications.markAllRead');
-//     Route::get('/search', [SearchController::class, 'search'])->name('search');
-//     Route::get('/offres',    [EntrepriseOffres::class, 'index'])->name('offres');
-//     Route::get('/candidatures',    [EntrepriseCandidatures::class, 'index'])->name('candidatures');
-//     Route::patch('/candidatures/{id}/statut', [EntrepriseCandidatures::class, 'updateStatut'])->name('candidatures.updateStatut');
-//     Route::get('/candidatures/{id}', [EntrepriseCandidatures::class, 'show'])->name('candidatures.show');
-//     Route::get('/candidatures',    [EntrepriseCandidatures::class, 'index'])->name('candidatures');
-//     Route::get('/chatbox',    [EntrepriseChatbox::class, 'index'])->name('chatbox');
-//     Route::get('/chatbox/{id}/messages', [EntrepriseChatbox::class, 'messages'])->name('chatbox.messages');
-//     Route::get('/chatbox/{id}/poll', [EntrepriseChatbox::class, 'poll'])->name('chatbox.poll');
-//     Route::post('/chatbox/{id}/send', [EntrepriseChatbox::class, 'send'])->name('chatbox.send');
-//     Route::post('/chatbox/{id}/typing', [EntrepriseChatbox::class, 'typing'])->name('chatbox.typing');
-//     Route::get('/chatbox/list', [EntrepriseChatbox::class, 'list'])->name('chatbox.list');
-//     Route::get('/notifications', [EntrepriseNotifications::class, 'index'])
-//         ->name('notifications');
-
-//     Route::post('/notifications/read',          [EntrepriseNotifications::class, 'markRead'])
-//         ->name('notifications.read');
-
-//     Route::post('/notifications/unread',        [EntrepriseNotifications::class, 'markUnread'])
-//         ->name('notifications.unread');
-
-//     Route::post('/notifications/mark-all-read', [EntrepriseNotifications::class, 'markAllRead'])
-//         ->name('notifications.markAllRead');
-
-//     Route::delete('/notifications/{id}',        [EntrepriseNotifications::class, 'destroy'])
-//         ->name('notifications.destroy');
-//     // Route::get('/profil',    [EntrepriseProfil::class, 'index'])->name('profil');
-
-//     Route::get('/profil', [EntrepriseProfil::class, 'index'])
-//     ->name('profil');
-
-//     Route::patch('/profil', [EntrepriseProfil::class, 'update'])
-//     ->name('profil.update');
-
-//     Route::patch('/profil/settings', [EntrepriseProfil::class, 'updateSettings'])
-//     ->name('profil.settings.update');
-// });
-    
 
 /*
  | Routes Candidat

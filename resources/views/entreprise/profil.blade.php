@@ -464,7 +464,8 @@
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-1">
-                                        <span class="text-pink-500">📷</span> Instagram
+                                        <i class="fab fa-instagram"></i> Instagram
+                                        {{-- <span class="text-pink-500">📷</span> Instagram --}}
                                     </label>
                                     <input type="url" name="instagram_url"
                                         value="{{ old('instagram_url', $entreprise ? $entreprise->instagram_url : '') }}"

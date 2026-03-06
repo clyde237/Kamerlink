@@ -105,6 +105,8 @@ return [
             'retry_after' => 60,
         ],
 
+
+
     ],
 
     /*
@@ -122,5 +124,7 @@ return [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
+
+    'contact_address' => env('MAIL_CONTACT_ADDRESS', 'fkbfkamerlink77@gmail.com'),
 
 ];

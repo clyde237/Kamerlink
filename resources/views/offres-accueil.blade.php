@@ -4,118 +4,162 @@
 
 @section('content')
 
+    {{-- ══════════════════════════════════════════════════════════════
+     HERO — Barre de recherche
+     Design original conservé à l'identique
+══════════════════════════════════════════════════════════════ --}}
     <section class="bg-white border-b border-gray-200 py-12">
         <div class="container mx-auto px-4 text-center max-w-4xl">
             <h1 class="text-3xl md:text-4xl font-bold mb-4 text-dark">Trouvez Votre Opportunité Idéale</h1>
-            <p class="text-gray-500 mb-8 text-lg">Parcourez des centaines d'offres d'emploi, stages, missions freelance et formations au Cameroun et en Afrique.</p>
+            <p class="text-gray-500 mb-8 text-lg">Parcourez des centaines d'offres d'emploi, stages, missions freelance et
+                formations au Cameroun et en Afrique.</p>
 
-            <!-- Barre de recherche -->
-            <div class="bg-white p-2 rounded-xl shadow-lg border border-gray-100 flex flex-col md:flex-row gap-2">
-                <div class="flex-1 relative">
-                    <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
-                    <input type="text" placeholder="Métier, mot-clé..." class="w-full pl-10 pr-4 py-3 rounded-lg border-none focus:ring-2 focus:ring-primary outline-none bg-gray-50">
+            <form method="GET" action="{{ route('offres-accueil') }}" id="searchForm">
+                <div class="bg-white p-2 rounded-xl shadow-lg border border-gray-100 flex flex-col md:flex-row gap-2">
+                    <div class="flex-1 relative">
+                        <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" name="q" value="{{ request('q') }}" placeholder="Métier, mot-clé..."
+                            class="w-full pl-10 pr-4 py-3 rounded-lg border-none focus:ring-2 focus:ring-primary outline-none bg-gray-50">
+                    </div>
+                    <div class="flex-1 relative">
+                        <i
+                            class="fas fa-map-marker-alt absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" name="location" value="{{ request('location') }}"
+                            placeholder="Ville, Région..."
+                            class="w-full pl-10 pr-4 py-3 rounded-lg border-none focus:ring-2 focus:ring-primary outline-none bg-gray-50">
+                    </div>
+                    <button type="submit"
+                        class="bg-secondary hover:bg-emerald-600 text-white px-8 py-3 rounded-lg font-bold transition-colors flex items-center justify-center gap-2">
+                        <i class="fas fa-search"></i> Rechercher
+                    </button>
                 </div>
-                <div class="flex-1 relative">
-                    <i class="fas fa-map-marker-alt absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
-                    <input type="text" placeholder="Ville, Région..." class="w-full pl-10 pr-4 py-3 rounded-lg border-none focus:ring-2 focus:ring-primary outline-none bg-gray-50">
-                </div>
-                <button class="bg-secondary hover:bg-emerald-600 text-white px-8 py-3 rounded-lg font-bold transition-colors flex items-center justify-center gap-2">
-                    <i class="fas fa-search"></i> Rechercher
-                </button>
-            </div>
+            </form>
         </div>
     </section>
 
 
+    <main class="container mx-auto px-4 py-8">
 
-     <main class="container mx-auto px-4 py-8">
-
-        <!-- 3. SECTION FILTRES ET RESULTATS -->
+        {{-- ══════════════════════════════════════════════════════════════
+         SECTION FILTRES + RÉSULTATS
+    ══════════════════════════════════════════════════════════════ --}}
         <div class="flex flex-col lg:flex-row gap-8">
 
-            <!-- A. COLONNE GAUCHE (Filtres) -->
+            {{-- ── COLONNE GAUCHE : Filtres ────────────────────────────────── --}}
             <aside class="w-full lg:w-1/4 flex-shrink-0">
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 sticky top-24">
-                    <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-xl font-bold text-dark">Filtrer</h2>
-                        <button class="text-sm text-primary hover:underline">Réinitialiser</button>
-                    </div>
+                <form method="GET" action="{{ route('offres-accueil') }}" id="filterForm">
+                    {{-- Conserver les paramètres de recherche --}}
+                    @if (request('q'))
+                        <input type="hidden" name="q" value="{{ request('q') }}">
+                    @endif
+                    @if (request('location'))
+                        <input type="hidden" name="location" value="{{ request('location') }}">
+                    @endif
 
-                    <!-- Filtre Type -->
-                    <div class="mb-6">
-                        <h3 class="font-semibold mb-3 text-gray-700">Type d'offre</h3>
-                        <div class="space-y-2">
-                            <label class="flex items-center space-x-2 cursor-pointer">
-                                <input type="checkbox" checked class="rounded text-primary focus:ring-primary">
-                                <span class="text-gray-600">CDI</span>
-                            </label>
-                            <label class="flex items-center space-x-2 cursor-pointer">
-                                <input type="checkbox" class="rounded text-primary focus:ring-primary">
-                                <span class="text-gray-600">CDD</span>
-                            </label>
-                            <label class="flex items-center space-x-2 cursor-pointer">
-                                <input type="checkbox" class="rounded text-primary focus:ring-primary">
-                                <span class="text-gray-600">Stage</span>
-                            </label>
-                            <label class="flex items-center space-x-2 cursor-pointer">
-                                <input type="checkbox" class="rounded text-primary focus:ring-primary">
-                                <span class="text-gray-600">Freelance</span>
-                            </label>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 sticky top-24">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold text-dark">Filtrer</h2>
+                            <a href="{{ route('offres-accueil') }}"
+                                class="text-sm text-primary hover:underline">Réinitialiser</a>
                         </div>
-                    </div>
 
-                    <!-- Filtre Localisation -->
-                    <div class="mb-6">
-                        <h3 class="font-semibold mb-3 text-gray-700">Localisation</h3>
-                        <select class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none bg-white">
-                            <option>Toutes les villes</option>
-                            <option>Douala</option>
-                            <option>Yaoundé</option>
-                            <option>Bafoussam</option>
-                            <option>Garoua</option>
-                            <option>Remote</option>
-                        </select>
-                    </div>
-
-                    <!-- Filtre Expérience -->
-                    <div class="mb-6">
-                        <h3 class="font-semibold mb-3 text-gray-700">Expérience</h3>
-                        <div class="space-y-2">
-                            <label class="flex items-center space-x-2 cursor-pointer">
-                                <input type="radio" name="exp" class="text-primary focus:ring-primary">
-                                <span class="text-gray-600">Débutant</span>
-                            </label>
-                            <label class="flex items-center space-x-2 cursor-pointer">
-                                <input type="radio" name="exp" checked class="text-primary focus:ring-primary">
-                                <span class="text-gray-600">Confirmé</span>
-                            </label>
-                            <label class="flex items-center space-x-2 cursor-pointer">
-                                <input type="radio" name="exp" class="text-primary focus:ring-primary">
-                                <span class="text-gray-600">Expert</span>
-                            </label>
+                        {{-- Filtre Type d'offre --}}
+                        <div class="mb-6">
+                            <h3 class="font-semibold mb-3 text-gray-700">Type d'offre</h3>
+                            <div class="space-y-2">
+                                @php
+                                    $types = ['CDI', 'CDD', 'Stage', 'Freelance'];
+                                    $selectedTypes = request()->input('types', []);
+                                @endphp
+                                @foreach ($types as $type)
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="checkbox" name="types[]" value="{{ $type }}"
+                                            {{ in_array($type, $selectedTypes) ? 'checked' : '' }}
+                                            class="rounded text-primary focus:ring-primary"
+                                            onchange="document.getElementById('filterForm').submit()">
+                                        <span class="text-gray-600">{{ $type }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
                         </div>
-                    </div>
 
-                    <button class="w-full bg-dark text-white py-3 rounded-lg font-medium hover:bg-gray-800 transition-colors">
-                        Appliquer les filtres
-                    </button>
-                </div>
+                        {{-- Filtre Localisation --}}
+                        <div class="mb-6">
+                            <h3 class="font-semibold mb-3 text-gray-700">Localisation</h3>
+                            <select name="ville"
+                                class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none bg-white"
+                                onchange="document.getElementById('filterForm').submit()">
+                                <option value="toutes">Toutes les villes</option>
+                                @foreach ($villes as $ville)
+                                    <option value="{{ $ville }}"
+                                        {{ request('ville') === $ville ? 'selected' : '' }}>
+                                        {{ $ville }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        {{-- Filtre Tri --}}
+                        <div class="mb-6">
+                            <h3 class="font-semibold mb-3 text-gray-700">Trier par</h3>
+                            <div class="space-y-2">
+                                @foreach (['recent' => 'Plus récent', 'salary' => 'Salaire'] as $val => $label)
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="sort" value="{{ $val }}"
+                                            {{ request('sort', 'recent') === $val ? 'checked' : '' }}
+                                            class="text-primary focus:ring-primary"
+                                            onchange="document.getElementById('filterForm').submit()">
+                                        <span class="text-gray-600">{{ $label }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full bg-dark text-white py-3 rounded-lg font-medium hover:bg-gray-800 transition-colors">
+                            Appliquer les filtres
+                        </button>
+                    </div>
+                </form>
             </aside>
 
-            <!-- B. COLONNE DROITE (Résultats) -->
+            {{-- ── COLONNE DROITE : Résultats ──────────────────────────────── --}}
             <section class="w-full lg:w-3/4">
 
-                <!-- En-tête Résultats -->
+                {{-- En-tête résultats --}}
                 <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
-                    <p class="text-gray-600 font-medium"><span class="font-bold text-dark">124</span> offres disponibles</p>
+                    <p class="text-gray-600 font-medium">
+                        <span class="font-bold text-dark">{{ $offres->total() }}</span>
+                        {{ Str::plural('offre', $offres->total()) }} disponible{{ $offres->total() > 1 ? 's' : '' }}
+                        @if (request('q'))
+                            pour <span class="text-primary font-semibold">« {{ request('q') }} »</span>
+                        @endif
+                    </p>
 
                     <div class="flex items-center gap-3 w-full sm:w-auto">
-                        <select class="p-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-primary outline-none">
-                            <option>Trier par : Pertinence</option>
-                            <option>Date (Plus récent)</option>
-                            <option>Salaire (Croissant)</option>
-                        </select>
+                        <form method="GET" action="{{ route('offres-accueil') }}" class="flex items-center gap-3">
+                            @foreach (request()->except('sort') as $key => $val)
+                                @if (is_array($val))
+                                    @foreach ($val as $v)
+                                        <input type="hidden" name="{{ $key }}[]" value="{{ $v }}">
+                                    @endforeach
+                                @else
+                                    <input type="hidden" name="{{ $key }}" value="{{ $val }}">
+                                @endif
+                            @endforeach
 
+                            <select name="sort" onchange="this.form.submit()"
+                                class="p-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-primary outline-none">
+                                <option value="recent" {{ request('sort', 'recent') === 'recent' ? 'selected' : '' }}>
+                                    Trier par : Plus récent
+                                </option>
+                                <option value="salary" {{ request('sort') === 'salary' ? 'selected' : '' }}>
+                                    Salaire (Croissant)
+                                </option>
+                            </select>
+                        </form>
+
+                        {{-- Boutons vue grille / liste (décoratifs, conservés du design original) --}}
                         <div class="flex bg-white border border-gray-300 rounded-lg overflow-hidden">
                             <button class="p-2 text-primary bg-blue-50"><i class="fas fa-th-large"></i></button>
                             <button class="p-2 text-gray-400 hover:text-gray-600"><i class="fas fa-list"></i></button>
@@ -123,321 +167,349 @@
                     </div>
                 </div>
 
-                <!-- GRILLE DE CARTES -->
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-
-                    <!-- CARTE 1: Développeur Web -->
-                    <article class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 card-hover transition-all flex flex-col h-full relative group">
-                        <div class="absolute top-4 right-4 text-gray-300 hover:text-red-500 cursor-pointer transition-colors">
-                            <i class="far fa-heart text-xl"></i>
+                {{-- ── GRILLE DE CARTES ────────────────────────────────────────── --}}
+                @if ($offres->isEmpty())
+                    {{-- État vide — même style de carte --}}
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center col-span-3">
+                        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-search text-2xl text-gray-400"></i>
                         </div>
-                        <div class="flex items-start gap-4 mb-4">
-                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-primary text-xl font-bold">
-                                T
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-lg leading-tight mb-1 group-hover:text-primary transition-colors">Développeur Web Full Stack</h3>
-                                <p class="text-sm text-gray-500">TechSolutions CMR</p>
-                            </div>
+                        <h3 class="font-bold text-gray-700 text-lg mb-2">Aucune offre trouvée</h3>
+                        <p class="text-gray-500 text-sm mb-4">Essayez de modifier vos filtres ou votre recherche.</p>
+                        <a href="{{ route('offres-accueil') }}"
+                            class="text-primary font-semibold text-sm hover:underline">
+                            Voir toutes les offres
+                        </a>
+                    </div>
+                @else
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                        @foreach ($offres as $offre)
+                            @php
+                                // Style dynamique selon le type de contrat — même logique visuelle que le design original
+                                $styleMap = [
+                                    'CDI' => [
+                                        'bg' => 'bg-blue-100',
+                                        'text' => 'text-blue-600',
+                                        'icon' => 'fa-briefcase',
+                                    ],
+                                    'CDD' => [
+                                        'bg' => 'bg-green-100',
+                                        'text' => 'text-green-600',
+                                        'icon' => 'fa-file-contract',
+                                    ],
+                                    'Stage' => [
+                                        'bg' => 'bg-purple-100',
+                                        'text' => 'text-purple-600',
+                                        'icon' => 'fa-user-graduate',
+                                    ],
+                                    'Freelance' => [
+                                        'bg' => 'bg-pink-100',
+                                        'text' => 'text-pink-600',
+                                        'icon' => 'fa-laptop-code',
+                                    ],
+                                ];
+                                $style = $styleMap[$offre->contract_type] ?? [
+                                    'bg' => 'bg-orange-100',
+                                    'text' => 'text-orange-600',
+                                    'icon' => 'fa-briefcase',
+                                ];
+
+                                // Nom de l'entreprise
+                                $nomEntreprise = $offre->entreprise?->user?->name ?? 'Entreprise';
+                                // Initiale pour l'avatar
+                                $initiale = strtoupper(mb_substr($nomEntreprise, 0, 1));
+
+                                // Logo entreprise
+                                $logo = $offre->entreprise?->logo;
+
+                                // Badge : NOUVEAU si < 2 jours, URGENT si publié aujourd'hui avec "urgent" dans le titre
+                                $isNew = $offre->created_at->diffInDays(now()) < 2;
+                                $isUrgent =
+                                    $offre->created_at->isToday() && str_contains(strtolower($offre->title), 'urgent');
+
+                                // Date affichée
+                                $dateDiff = $offre->created_at->diffForHumans(null, true);
+                                $dateLabel = $offre->created_at->isToday()
+                                    ? "Publié aujourd'hui"
+                                    : "Publié il y a {$dateDiff}";
+
+                                // Skills (json)
+                                $skills = is_array($offre->skills)
+                                    ? $offre->skills
+                                    : json_decode($offre->skills ?? '[]', true) ?? [];
+
+                                // Salaire
+                                $salaire = $offre->salary ?: null;
+                            @endphp
+
+                            <article
+                                class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 card-hover transition-all flex flex-col h-full relative group">
+
+                                {{-- Bouton favori (UX — connecté si auth) --}}
+                                @auth
+                                    <button
+                                        class="absolute top-4 right-4 text-gray-300 hover:text-red-500 cursor-pointer transition-colors"
+                                        title="Sauvegarder">
+                                        <i class="far fa-heart text-xl"></i>
+                                    </button>
+                                @else
+                                    <a href="{{ route('login') }}"
+                                        class="absolute top-4 right-4 text-gray-300 hover:text-red-500 cursor-pointer transition-colors"
+                                        title="Connectez-vous pour sauvegarder">
+                                        <i class="far fa-heart text-xl"></i>
+                                    </a>
+                                @endauth
+
+                                {{-- Badge NOUVEAU ou URGENT --}}
+                                @if ($isUrgent)
+                                    <div
+                                        class="absolute top-4 left-4 bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded">
+                                        URGENT</div>
+                                @elseif ($isNew)
+                                    <div
+                                        class="absolute top-4 left-4 bg-blue-100 text-primary text-xs font-bold px-2 py-1 rounded">
+                                        NOUVEAU</div>
+                                @endif
+
+                                {{-- En-tête carte : logo/avatar + titre --}}
+                                <div class="flex items-start gap-4 mb-4 {{ $isNew || $isUrgent ? 'mt-4' : '' }}">
+                                    @if ($logo)
+                                        <img src="{{ Storage::url($logo) }}" alt="{{ $nomEntreprise }}"
+                                            class="w-12 h-12 rounded-lg object-cover border border-gray-100 flex-shrink-0">
+                                    @else
+                                        <div
+                                            class="w-12 h-12 {{ $style['bg'] }} rounded-lg flex items-center justify-center {{ $style['text'] }} text-xl font-bold flex-shrink-0">
+                                            {{ $initiale }}
+                                        </div>
+                                    @endif
+                                    <div>
+                                        <h3
+                                            class="font-bold text-lg leading-tight mb-1 group-hover:text-primary transition-colors">
+                                            {{ $offre->title }}
+                                        </h3>
+                                        <p class="text-sm text-gray-500">{{ $nomEntreprise }}</p>
+                                    </div>
+                                </div>
+
+                                {{-- Infos principales --}}
+                                <div class="space-y-2 mb-4 flex-grow">
+                                    {{-- Localisation --}}
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="fas fa-map-marker-alt w-5 text-gray-400"></i>
+                                        {{ $offre->ville ?: ($offre->departement ?: 'Cameroun') }}
+                                    </div>
+
+                                    {{-- Type de contrat --}}
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="fas {{ $style['icon'] }} w-5 text-gray-400"></i>
+                                        {{ $offre->contract_type }}
+                                        @if ($offre->contract_type === 'Stage' && $offre->duration)
+                                            - {{ $offre->duration }}
+                                        @endif
+                                    </div>
+
+                                    {{-- Salaire --}}
+                                    @if ($salaire)
+                                        <div class="flex items-center text-sm text-green-600 font-semibold">
+                                            <i class="fas fa-money-bill-wave w-5 text-green-400"></i>
+                                            {{ $salaire }}
+                                        </div>
+                                    @else
+                                        <div class="flex items-center text-sm text-gray-500">
+                                            <i class="fas fa-money-bill-wave w-5 text-gray-400"></i>
+                                            À négocier
+                                        </div>
+                                    @endif
+                                </div>
+
+                                {{-- Tags / Skills --}}
+                                @if (!empty($skills))
+                                    <div class="flex flex-wrap gap-2 mb-4">
+                                        @foreach (array_slice($skills, 0, 3) as $skill)
+                                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">
+                                                {{ $skill }}
+                                            </span>
+                                        @endforeach
+                                        @if (count($skills) > 3)
+                                            <span class="px-2 py-1 bg-gray-100 text-gray-400 text-xs rounded-md">
+                                                +{{ count($skills) - 3 }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                @else
+                                    <div class="mb-4"></div>
+                                @endif
+
+                                {{-- Pied de carte --}}
+                                <div class="flex justify-between items-center pt-4 border-t border-gray-100 mt-auto">
+                                    <span class="text-xs text-gray-400">{{ $dateLabel }}</span>
+                                    <a href="{{ route('offres.show', $offre->id) }}"
+                                        class="text-primary font-semibold text-sm hover:underline">
+                                        Voir l'offre
+                                    </a>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+
+                    {{-- ── PAGINATION — même style que le design original ─────────── --}}
+                    @if ($offres->hasPages())
+                        <div class="mt-12 flex justify-center">
+                            <nav class="flex items-center gap-2">
+
+                                {{-- Précédent --}}
+                                @if ($offres->onFirstPage())
+                                    <span
+                                        class="px-4 py-2 border border-gray-300 rounded-lg text-gray-300 cursor-not-allowed">
+                                        <i class="fas fa-chevron-left"></i> Précédent
+                                    </span>
+                                @else
+                                    <a href="{{ $offres->previousPageUrl() }}"
+                                        class="px-4 py-2 border border-gray-300 rounded-lg text-gray-500 hover:bg-gray-50">
+                                        <i class="fas fa-chevron-left"></i> Précédent
+                                    </a>
+                                @endif
+
+                                {{-- Numéros de page --}}
+                                @foreach ($offres->getUrlRange(1, $offres->lastPage()) as $page => $url)
+                                    @if ($page == $offres->currentPage())
+                                        <span
+                                            class="px-4 py-2 bg-primary text-white rounded-lg font-medium">{{ $page }}</span>
+                                    @elseif (abs($page - $offres->currentPage()) <= 2 || $page == 1 || $page == $offres->lastPage())
+                                        <a href="{{ $url }}"
+                                            class="px-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50">
+                                            {{ $page }}
+                                        </a>
+                                    @elseif (abs($page - $offres->currentPage()) == 3)
+                                        <span class="text-gray-400">...</span>
+                                    @endif
+                                @endforeach
+
+                                {{-- Suivant --}}
+                                @if ($offres->hasMorePages())
+                                    <a href="{{ $offres->nextPageUrl() }}"
+                                        class="px-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50">
+                                        Suivant <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                @else
+                                    <span
+                                        class="px-4 py-2 border border-gray-300 rounded-lg text-gray-300 cursor-not-allowed">
+                                        Suivant <i class="fas fa-chevron-right"></i>
+                                    </span>
+                                @endif
+
+                            </nav>
                         </div>
+                    @endif
+                @endif
 
-                        <div class="space-y-2 mb-4 flex-grow">
-                            <div class="flex items-center text-sm text-gray-600">
-                                <i class="fas fa-map-marker-alt w-5 text-gray-400"></i> Yaoundé, Cameroun
-                            </div>
-                            <div class="flex items-center text-sm text-gray-600">
-                                <i class="fas fa-briefcase w-5 text-gray-400"></i> CDI - Temps plein
-                            </div>
-                            <div class="flex items-center text-sm text-green-600 font-semibold">
-                                <i class="fas fa-money-bill-wave w-5 text-green-400"></i> 300k - 500k FCFA
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-2 mb-4">
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">React</span>
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">Node.js</span>
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">Tailwind</span>
-                        </div>
-
-                        <div class="flex justify-between items-center pt-4 border-t border-gray-100 mt-auto">
-                            <span class="text-xs text-gray-400">Publié il y a 2j</span>
-                            <button class="text-primary font-semibold text-sm hover:underline">Voir l'offre</button>
-                        </div>
-                    </article>
-
-                    <!-- CARTE 2: Stage Marketing -->
-                    <article class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 card-hover transition-all flex flex-col h-full relative group">
-                        <div class="absolute top-4 right-4 text-gray-300 hover:text-red-500 cursor-pointer transition-colors">
-                            <i class="far fa-heart text-xl"></i>
-                        </div>
-                        <!-- Badge Nouveau -->
-                        <div class="absolute top-4 left-4 bg-blue-100 text-primary text-xs font-bold px-2 py-1 rounded">NOUVEAU</div>
-
-                        <div class="flex items-start gap-4 mb-4 mt-4">
-                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600 text-xl font-bold">
-                                M
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-lg leading-tight mb-1 group-hover:text-primary transition-colors">Stage Marketing Digital</h3>
-                                <p class="text-sm text-gray-500">Agence Creativ</p>
-                            </div>
-                        </div>
-
-                        <div class="space-y-2 mb-4 flex-grow">
-                            <div class="flex items-center text-sm text-gray-600">
-                                <i class="fas fa-map-marker-alt w-5 text-gray-400"></i> Douala, Akwa
-                            </div>
-                            <div class="flex items-center text-sm text-gray-600">
-                                <i class="fas fa-clock w-5 text-gray-400"></i> Stage - 3 mois
-                            </div>
-                            <div class="flex items-center text-sm text-gray-500">
-                                <i class="fas fa-money-bill-wave w-5 text-gray-400"></i> Indemnité incluse
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-2 mb-4">
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">Social Media</span>
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">Copywriting</span>
-                        </div>
-
-                        <div class="flex justify-between items-center pt-4 border-t border-gray-100 mt-auto">
-                            <span class="text-xs text-gray-400">Publié aujourd'hui</span>
-                            <button class="text-primary font-semibold text-sm hover:underline">Voir l'offre</button>
-                        </div>
-                    </article>
-
-                    <!-- CARTE 3: Graphiste Freelance -->
-                    <article class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 card-hover transition-all flex flex-col h-full relative group">
-                        <div class="absolute top-4 right-4 text-gray-300 hover:text-red-500 cursor-pointer transition-colors">
-                            <i class="far fa-heart text-xl"></i>
-                        </div>
-
-                        <div class="flex items-start gap-4 mb-4">
-                            <div class="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center text-pink-600 text-xl font-bold">
-                                G
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-lg leading-tight mb-1 group-hover:text-primary transition-colors">Graphiste Freelance</h3>
-                                <p class="text-sm text-gray-500">Startup Innovante</p>
-                            </div>
-                        </div>
-
-                        <div class="space-y-2 mb-4 flex-grow">
-                            <div class="flex items-center text-sm text-gray-600">
-                                <i class="fas fa-laptop-house w-5 text-gray-400"></i> Remote (Télétravail)
-                            </div>
-                            <div class="flex items-center text-sm text-gray-600">
-                                <i class="fas fa-briefcase w-5 text-gray-400"></i> Mission ponctuelle
-                            </div>
-                            <div class="flex items-center text-sm text-green-600 font-semibold">
-                                <i class="fas fa-money-bill-wave w-5 text-green-400"></i> À négocier
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-2 mb-4">
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">Photoshop</span>
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">Illustrator</span>
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">Branding</span>
-                        </div>
-
-                        <div class="flex justify-between items-center pt-4 border-t border-gray-100 mt-auto">
-                            <span class="text-xs text-gray-400">Publié il y a 5j</span>
-                            <button class="text-primary font-semibold text-sm hover:underline">Voir l'offre</button>
-                        </div>
-                    </article>
-
-                    <!-- CARTE 4: Comptable -->
-                    <article class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 card-hover transition-all flex flex-col h-full relative group">
-                        <div class="absolute top-4 right-4 text-gray-300 hover:text-red-500 cursor-pointer transition-colors">
-                            <i class="far fa-heart text-xl"></i>
-                        </div>
-                        <!-- Badge Urgent -->
-                        <div class="absolute top-4 left-4 bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded">URGENT</div>
-
-                        <div class="flex items-start gap-4 mb-4 mt-4">
-                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center text-green-600 text-xl font-bold">
-                                F
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-lg leading-tight mb-1 group-hover:text-primary transition-colors">Comptable Senior</h3>
-                                <p class="text-sm text-gray-500">Groupe Finance Ouest</p>
-                            </div>
-                        </div>
-
-                        <div class="space-y-2 mb-4 flex-grow">
-                            <div class="flex items-center text-sm text-gray-600">
-                                <i class="fas fa-map-marker-alt w-5 text-gray-400"></i> Bafoussam
-                            </div>
-                            <div class="flex items-center text-sm text-gray-600">
-                                <i class="fas fa-file-contract w-5 text-gray-400"></i> CDD - 6 mois
-                            </div>
-                            <div class="flex items-center text-sm text-green-600 font-semibold">
-                                <i class="fas fa-money-bill-wave w-5 text-green-400"></i> 400k FCFA
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-2 mb-4">
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">Sage</span>
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">Excel</span>
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">Fiscalité</span>
-                        </div>
-
-                        <div class="flex justify-between items-center pt-4 border-t border-gray-100 mt-auto">
-                            <span class="text-xs text-gray-400">Publié il y a 1j</span>
-                            <button class="text-primary font-semibold text-sm hover:underline">Voir l'offre</button>
-                        </div>
-                    </article>
-
-                    <!-- CARTE 5: Formation Data Science -->
-                    <article class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 card-hover transition-all flex flex-col h-full relative group">
-                        <div class="absolute top-4 right-4 text-gray-300 hover:text-red-500 cursor-pointer transition-colors">
-                            <i class="far fa-heart text-xl"></i>
-                        </div>
-
-                        <div class="flex items-start gap-4 mb-4">
-                            <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center text-indigo-600 text-xl font-bold">
-                                D
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-lg leading-tight mb-1 group-hover:text-primary transition-colors">Formation Data Science</h3>
-                                <p class="text-sm text-gray-500">Académie Numérique</p>
-                            </div>
-                        </div>
-
-                        <div class="space-y-2 mb-4 flex-grow">
-                            <div class="flex items-center text-sm text-gray-600">
-                                <i class="fas fa-globe w-5 text-gray-400"></i> En ligne (Zoom)
-                            </div>
-                            <div class="flex items-center text-sm text-gray-600">
-                                <i class="fas fa-graduation-cap w-5 text-gray-400"></i> Formation Certifiante
-                            </div>
-                            <div class="flex items-center text-sm text-green-600 font-semibold">
-                                <i class="fas fa-tag w-5 text-green-400"></i> 50k FCFA
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-2 mb-4">
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">Python</span>
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">Machine Learning</span>
-                        </div>
-
-                        <div class="flex justify-between items-center pt-4 border-t border-gray-100 mt-auto">
-                            <span class="text-xs text-gray-400">Début le 15 Oct</span>
-                            <button class="text-primary font-semibold text-sm hover:underline">S'inscrire</button>
-                        </div>
-                    </article>
-
-                    <!-- CARTE 6: Community Manager -->
-                    <article class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 card-hover transition-all flex flex-col h-full relative group">
-                        <div class="absolute top-4 right-4 text-gray-300 hover:text-red-500 cursor-pointer transition-colors">
-                            <i class="far fa-heart text-xl"></i>
-                        </div>
-
-                        <div class="flex items-start gap-4 mb-4">
-                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center text-orange-600 text-xl font-bold">
-                                E
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-lg leading-tight mb-1 group-hover:text-primary transition-colors">Community Manager</h3>
-                                <p class="text-sm text-gray-500">E-Shop Cameroun</p>
-                            </div>
-                        </div>
-
-                        <div class="space-y-2 mb-4 flex-grow">
-                            <div class="flex items-center text-sm text-gray-600">
-                                <i class="fas fa-map-marker-alt w-5 text-gray-400"></i> Douala, Bonanjo
-                            </div>
-                            <div class="flex items-center text-sm text-gray-600">
-                                <i class="fas fa-clock w-5 text-gray-400"></i> Temps partiel
-                            </div>
-                            <div class="flex items-center text-sm text-green-600 font-semibold">
-                                <i class="fas fa-money-bill-wave w-5 text-green-400"></i> 150k FCFA
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-2 mb-4">
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">Facebook Ads</span>
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">Canva</span>
-                        </div>
-
-                        <div class="flex justify-between items-center pt-4 border-t border-gray-100 mt-auto">
-                            <span class="text-xs text-gray-400">Publié il y a 3j</span>
-                            <button class="text-primary font-semibold text-sm hover:underline">Voir l'offre</button>
-                        </div>
-                    </article>
-
-                </div>
-
-                <!-- 5. PAGINATION -->
-                <div class="mt-12 flex justify-center">
-                    <nav class="flex items-center gap-2">
-                        <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-500 hover:bg-gray-50 disabled:opacity-50">
-                            <i class="fas fa-chevron-left"></i> Précédent
-                        </button>
-                        <button class="px-4 py-2 bg-primary text-white rounded-lg font-medium">1</button>
-                        <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50">2</button>
-                        <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50">3</button>
-                        <span class="text-gray-400">...</span>
-                        <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50">
-                            Suivant <i class="fas fa-chevron-right"></i>
-                        </button>
-                    </nav>
-                </div>
             </section>
         </div>
 
-        <!-- 4. SECTION TYPES D'OFFRES (Optionnelle) -->
+        {{-- ══════════════════════════════════════════════════════════════
+         SECTION CATÉGORIES — compteurs dynamiques, design identique
+    ══════════════════════════════════════════════════════════════ --}}
         <section class="mt-16 py-10 border-t border-gray-200">
             <h2 class="text-2xl font-bold text-center mb-8">Explorez par Catégorie</h2>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <a href="#" class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center hover:border-primary hover:shadow-md transition-all group">
-                    <div class="w-12 h-12 bg-blue-50 text-primary rounded-full flex items-center justify-center mx-auto mb-3 group-hover:bg-primary group-hover:text-white transition-colors">
+
+                <a href="{{ route('offres-accueil', ['types[]' => 'CDI', 'types[]' => 'CDD']) }}"
+                    class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center hover:border-primary hover:shadow-md transition-all group">
+                    <div
+                        class="w-12 h-12 bg-blue-50 text-primary rounded-full flex items-center justify-center mx-auto mb-3 group-hover:bg-primary group-hover:text-white transition-colors">
                         <i class="fas fa-briefcase text-xl"></i>
                     </div>
                     <h3 class="font-bold text-gray-800">Emplois</h3>
-                    <p class="text-sm text-gray-500 mt-1">85+ Offres</p>
+                    <p class="text-sm text-gray-500 mt-1">{{ $countEmplois }}+ Offres</p>
                 </a>
-                <a href="#" class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center hover:border-primary hover:shadow-md transition-all group">
-                    <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+
+                <a href="{{ route('offres-accueil', ['types[]' => 'Stage']) }}"
+                    class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center hover:border-primary hover:shadow-md transition-all group">
+                    <div
+                        class="w-12 h-12 bg-purple-50 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:bg-purple-600 group-hover:text-white transition-colors">
                         <i class="fas fa-user-graduate text-xl"></i>
                     </div>
                     <h3 class="font-bold text-gray-800">Stages</h3>
-                    <p class="text-sm text-gray-500 mt-1">24+ Offres</p>
+                    <p class="text-sm text-gray-500 mt-1">{{ $countStages }}+ Offres</p>
                 </a>
-                <a href="#" class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center hover:border-primary hover:shadow-md transition-all group">
-                    <div class="w-12 h-12 bg-green-50 text-green-600 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:bg-green-600 group-hover:text-white transition-colors">
+
+                <a href="{{ route('offres-accueil', ['types[]' => 'Freelance']) }}"
+                    class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center hover:border-primary hover:shadow-md transition-all group">
+                    <div
+                        class="w-12 h-12 bg-green-50 text-green-600 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:bg-green-600 group-hover:text-white transition-colors">
                         <i class="fas fa-laptop-code text-xl"></i>
                     </div>
                     <h3 class="font-bold text-gray-800">Freelance</h3>
-                    <p class="text-sm text-gray-500 mt-1">15+ Missions</p>
+                    <p class="text-sm text-gray-500 mt-1">{{ $countFreelance }}+ Missions</p>
                 </a>
-                <a href="#" class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center hover:border-primary hover:shadow-md transition-all group">
-                    <div class="w-12 h-12 bg-orange-50 text-orange-600 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+
+                <a href="{{ route('offres-accueil') }}"
+                    class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center hover:border-primary hover:shadow-md transition-all group">
+                    <div
+                        class="w-12 h-12 bg-orange-50 text-orange-600 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:bg-orange-600 group-hover:text-white transition-colors">
                         <i class="fas fa-chalkboard-teacher text-xl"></i>
                     </div>
-                    <h3 class="font-bold text-gray-800">Formations</h3>
-                    <p class="text-sm text-gray-500 mt-1">10+ Cours</p>
+                    <h3 class="font-bold text-gray-800">Toutes</h3>
+                    <p class="text-sm text-gray-500 mt-1">{{ $countTotal }}+ Offres</p>
                 </a>
+
             </div>
         </section>
 
-        <!-- 6. CALL TO ACTION FINAL -->
-        <section class="mt-12 bg-gradient-to-r from-primary to-blue-600 rounded-2xl p-8 md:p-12 text-center text-white shadow-lg">
+        {{-- ══════════════════════════════════════════════════════════════
+         CALL TO ACTION — design identique
+    ══════════════════════════════════════════════════════════════ --}}
+        <section
+            class="mt-12 bg-gradient-to-r from-primary to-blue-600 rounded-2xl p-8 md:p-12 text-center text-white shadow-lg">
             <h2 class="text-2xl md:text-3xl font-bold mb-4">Vous recrutez ?</h2>
-            <p class="text-blue-100 mb-8 max-w-2xl mx-auto">Publiez votre offre sur FKBF KamerLink et touchez des milliers de candidats qualifiés au Cameroun et en Afrique.</p>
-            <button class="bg-white text-primary font-bold py-3 px-8 rounded-lg hover:bg-gray-100 transition-colors shadow-md">
-                Publier une offre gratuitement
-            </button>
+            <p class="text-blue-100 mb-8 max-w-2xl mx-auto">Publiez votre offre sur FKBF KamerLink et touchez des milliers
+                de candidats qualifiés au Cameroun et en Afrique.</p>
+            @auth
+                <a href="{{ route('entreprise.offres') }}"
+                    class="bg-white text-primary font-bold py-3 px-8 rounded-lg hover:bg-gray-100 transition-colors shadow-md inline-block">
+                    Publier une offre
+                </a>
+            @else
+                <a href="{{ route('register.entreprise.create') }}"
+                    class="bg-white text-primary font-bold py-3 px-8 rounded-lg hover:bg-gray-100 transition-colors shadow-md inline-block">
+                    Publier une offre gratuitement
+                </a>
+            @endauth
         </section>
 
     </main>
 
-
 @endsection
 
-
 @push('scripts')
-<script>
-    {{-- vos scripts FAQ et formulaire --}}
-</script>
+    <script>
+        // Conserver les paramètres de tri dans la barre de recherche du hero
+        document.getElementById('searchForm')?.addEventListener('submit', function(e) {
+            const sort = '{{ request('sort', 'recent') }}';
+            const types = @json(request()->input('types', []));
+            const ville = '{{ request('ville', '') }}';
+
+            if (sort) {
+                const i = document.createElement('input');
+                i.type = 'hidden';
+                i.name = 'sort';
+                i.value = sort;
+                this.append(i);
+            }
+            if (ville) {
+                const i = document.createElement('input');
+                i.type = 'hidden';
+                i.name = 'ville';
+                i.value = ville;
+                this.append(i);
+            }
+            types.forEach(t => {
+                const i = document.createElement('input');
+                i.type = 'hidden';
+                i.name = 'types[]';
+                i.value = t;
+                this.append(i);
+            });
+        });
+    </script>
 @endpush
